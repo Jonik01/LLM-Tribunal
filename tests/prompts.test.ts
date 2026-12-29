@@ -76,6 +76,12 @@ describe('rules that the first real trial showed are needed', () => {
     }
   })
 
+  test('everyone is told, in a line of its own, to leave out what happens after the killing', () => {
+    for (const text of [...toAdvocates, ...toJudges]) {
+      expect(text).toMatch(/^Do not cite anything that happens after the killing, not even as a sign of motive\.$/m)
+    }
+  })
+
   test('the wording is the same for all advocates, and the same for all judges', () => {
     const plain = (text: string, seat: SeatId) =>
       [seat, c.profiles[seat].trim(), ...Object.values(fixed.judgeLimits)].reduce((rest, own) => rest.replace(own, ''), text)

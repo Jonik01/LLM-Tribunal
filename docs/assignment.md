@@ -12,6 +12,12 @@ Copied on 2026-12-29 from the brief Jonathan supplied. Do not edit the quoted te
 
 The deadline is about 2027-01-12. We have no dated class milestones.
 
+## Tools, from the lecturer
+
+Supplied by Jonathan on 2026-12-29. Do not edit the quoted text.
+
+> The reference environment is Claude Code, preferably in the terminal. The recommended stack is GitHub for code and version history, Netlify for deployment and Supabase for the database, authentication and storage. You may use equivalent tools if you can keep pace with the course; nothing in the course depends on this exact set.
+
 ## The asset pack
 
 `Tribunal_Jon_Snow_Case_Asset_Pack.docx`, version 1.0, SHA-256 `ff1af5391fb35dd5c4d53f330e1485a8aa0fc34d9c0fbc2f9863e8835c5c6ab4`.

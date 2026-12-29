@@ -5,7 +5,7 @@ export interface Settings {
   maxRetriesPerTrial: number
   /** For the whole trial. Leaves room inside the host's limit of 300 seconds. */
   deadlineMs: number
-  /** A placeholder until turn 3 measures real answers. */
+  /** Includes the model's reasoning. A starting value until turn 3 measures real answers. */
   maxAnswerTokens: number
 }
 
@@ -14,5 +14,5 @@ export const defaultSettings: Settings = {
   maxCallsPerTrial: 10,
   maxRetriesPerTrial: 3,
   deadlineMs: 280_000,
-  maxAnswerTokens: 4_000,
+  maxAnswerTokens: 10_000,
 }

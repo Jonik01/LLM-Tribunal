@@ -26,17 +26,45 @@ export type Point = z.infer<typeof point>
 export type AdvocateStatement = z.infer<typeof advocateShape>
 export type JudgeStatement = z.infer<typeof judgeShape>
 
-/** Reads the JSON in an answer. A code fence or text around it is fine; anything else that does not parse has failed. */
+/** Where the object that opens at this brace closes, or -1. Braces inside a JSON text value do not count. */
+function closingBrace(text: string, open: number): number {
+  let depth = 0
+  let quoted = false
+  for (let i = open; i < text.length; i++) {
+    const c = text[i]
+    if (quoted) {
+      if (c === '\\') i += 1
+      else if (c === '"') quoted = false
+    } else if (c === '"') quoted = true
+    else if (c === '{') depth += 1
+    else if (c === '}' && --depth === 0) return i
+  }
+  return -1
+}
+
+/**
+ * Reads the JSON object in an answer. A code fence, or text around it that has braces of its own, is fine.
+ * There must be exactly one object, and it is taken as it stands: nothing is added, removed or repaired.
+ */
 export function readJson(answer: string): { ok: true; value: unknown } | { ok: false; problem: string } {
   if (answer.trim() === '') return { ok: false, problem: 'The answer was empty.' }
-  const start = answer.indexOf('{')
-  const end = answer.lastIndexOf('}')
-  if (start === -1) return { ok: false, problem: 'The answer contained no JSON.' }
-  try {
-    return { ok: true, value: JSON.parse(answer.slice(start, end + 1)) }
-  } catch {
-    return { ok: false, problem: 'The answer was not one complete, valid JSON object.' }
+  if (!answer.includes('{')) return { ok: false, problem: 'The answer contained no JSON.' }
+  const broken = { ok: false, problem: 'The answer was not one complete, valid JSON object.' } as const
+
+  const found: unknown[] = []
+  for (let open = answer.indexOf('{'); open !== -1; ) {
+    const close = closingBrace(answer, open)
+    // Something that never closes was cut off. An object inside it is only a part of the answer.
+    if (close === -1) return broken
+    try {
+      found.push(JSON.parse(answer.slice(open, close + 1)))
+    } catch {
+      // Braces in prose. Skipped as a whole.
+    }
+    open = answer.indexOf('{', close + 1)
   }
+  if (found.length > 1) return { ok: false, problem: 'The answer contained more than one JSON object.' }
+  return found.length === 1 ? { ok: true, value: found[0] } : broken
 }
 
 /** Puts a part on one line, so that nothing an agent writes can start a heading of its own. */

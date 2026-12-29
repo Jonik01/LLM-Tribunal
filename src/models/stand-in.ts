@@ -60,12 +60,12 @@ export class StandIn implements ModelClient {
 
   async call(request: ModelRequest): Promise<ModelReply> {
     this.requests.push(request)
-    if (this.callsLeft === 0) throw new ModelCallError('No free calls are left today.', false)
+    if (this.callsLeft === 0) throw new ModelCallError('No free calls are left today.', { canRetry: false })
     this.callsLeft -= 1
 
     const name = /^Seat: (\S+)$/m.exec(request.instructions)?.[1]
     const seat = seatIds.find((id) => id === name)
-    if (!seat) throw new ModelCallError(`The instructions name no known seat: "${name}"`, false)
+    if (!seat) throw new ModelCallError(`The instructions name no known seat: "${name}"`, { canRetry: false })
     const attempt = (this.attempts.get(seat) ?? 0) + 1
     this.attempts.set(seat, attempt)
     return this.options.answer ? this.options.answer(seat, attempt, request) : standInReply(seat)

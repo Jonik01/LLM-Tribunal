@@ -25,12 +25,22 @@ export interface ModelReply {
   cost?: number
 }
 
+interface FailureDetails {
+  /** Whether asking again could help. */
+  canRetry?: boolean
+  /** How long to wait before asking again. */
+  waitMs?: number
+  /** Reported even though the call failed, for example when an answer was cut off. */
+  tokens?: TokenCounts
+  cost?: number
+}
+
 export class ModelCallError extends Error {
-  readonly canRetry: boolean
-  constructor(message: string, canRetry = true) {
+  readonly details: FailureDetails
+  constructor(message: string, details: FailureDetails = {}) {
     super(message)
     this.name = 'ModelCallError'
-    this.canRetry = canRetry
+    this.details = details
   }
 }
 

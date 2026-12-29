@@ -175,7 +175,7 @@ describe('calls that go wrong', () => {
     let made = 0
     const client = scripted(async (seat) => {
       made += 1
-      if (made > 5) throw new ModelCallError('No free calls are left today.', false)
+      if (made > 5) throw new ModelCallError('No free calls are left today.', { canRetry: false })
       return standInReply(seat)
     })
     const result = await record(client)
@@ -236,6 +236,86 @@ describe('time', () => {
     const running = trial(client)
     await vi.advanceTimersByTimeAsync(280_000)
     expect((await running).outcome).toBe('not started')
+  })
+})
+
+describe('what a failed call can say', () => {
+  test('its tokens and cost are kept', async () => {
+    const result = await record(scripted(async (seat, attempt) => {
+      if (seat === 'judge-a' && attempt === 1) throw new ModelCallError('Cut off.', { tokens: { input: 9, output: 8 }, cost: 0 })
+      return standInReply(seat)
+    }))
+    expect(result.calls.find((c) => c.result === 'failed')).toMatchObject({ tokens: { input: 9, output: 8 }, cost: 0 })
+  })
+
+  test('a cost above zero ends the trial, without a retry', async () => {
+    const client = scripted(async (seat) => {
+      if (seat === 'jon-snow') throw new ModelCallError('Cut off.', { cost: 0.002 })
+      return standInReply(seat)
+    })
+    const result = await record(client)
+    expect(reasons(result)).toContain('cost of 0.002')
+    expect(client.requests).toHaveLength(4)
+  })
+
+  describe('with a time to wait', () => {
+    beforeEach(() => void vi.useFakeTimers())
+    afterEach(() => void vi.useRealTimers())
+    const busyFor = (waitMs: number) => scripted(async (seat, attempt) => {
+      if (seat === 'jon-snow' && attempt === 1) throw new ModelCallError('Busy.', { waitMs })
+      return standInReply(seat)
+    })
+
+    test('the retry waits that long', async () => {
+      const client = busyFor(30_000)
+      const running = record(client)
+      await vi.advanceTimersByTimeAsync(29_000)
+      expect(client.requests).toHaveLength(4)
+      await vi.advanceTimersByTimeAsync(1_000)
+      expect((await running).outcome).toBe('complete')
+    })
+
+    test('there is no retry when the wait would pass the deadline', async () => {
+      const client = busyFor(300_000)
+      const result = await record(client)
+      expect(reasons(result)).toContain('too little time')
+      expect(client.requests).toHaveLength(4)
+    })
+
+    test('no retry follows a wait during which the trial has ended', async () => {
+      const client = scripted(async (seat) => {
+        if (seat === 'jon-snow') throw new ModelCallError('Busy.', { waitMs: 30_000 })
+        if (seat === 'grey-worm') { await pause(10_000); throw new ModelCallError('Gone.', { canRetry: false }) }
+        return standInReply(seat)
+      })
+      const running = record(client)
+      await vi.advanceTimersByTimeAsync(31_000)
+      expect((await running).outcome).toBe('incomplete')
+      expect(client.requests).toHaveLength(4)
+    })
+  })
+})
+
+describe('stopping a trial from outside', () => {
+  test('midway: it is incomplete, says so, and starts no more calls', async () => {
+    const stop = new AbortController()
+    const client = scripted(async (seat) => {
+      if (seat === 'judge-b') stop.abort()
+      return isJudge(seat) ? never() : standInReply(seat)
+    })
+    const result = await runTrial({ case: fixtureCase, lineUp, client, signal: stop.signal })
+    if (result.outcome === 'not started') throw new Error(result.reason)
+    expect(result.outcome).toBe('incomplete')
+    expect(reasons(result)).toContain('stopped')
+    expect(client.requests.length).toBeLessThanOrEqual(7)
+    expect(client.requests.at(-1)!.signal.aborted).toBe(true)
+  })
+
+  test('before the start: no call is made', async () => {
+    const client = new StandIn()
+    const result = await runTrial({ case: fixtureCase, lineUp, client, signal: AbortSignal.abort() })
+    expect(result).toMatchObject({ outcome: 'not started', reason: expect.stringContaining('stopped') })
+    expect(client.requests).toHaveLength(0)
   })
 })
 

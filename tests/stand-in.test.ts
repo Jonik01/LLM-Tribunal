@@ -28,7 +28,7 @@ test('counts calls, and refuses once none are left', async () => {
   expect((await client.freeCallsLeft(signal)).callsLeft).toBe(0)
   const error = await client.call(request('jon-snow')).catch((e: unknown) => e)
   expect(error).toBeInstanceOf(ModelCallError)
-  expect((error as ModelCallError).canRetry).toBe(false)
+  expect((error as ModelCallError).details.canRetry).toBe(false)
 })
 
 test('counts a failed call too', async () => {

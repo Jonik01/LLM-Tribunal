@@ -68,6 +68,16 @@ test('catches an unknown cost written as zero', async () => {
   expect(checkBudget(csv.replace('TOTAL,,,,unknown,unknown,unknown,unknown', 'TOTAL,,,,unknown,unknown,unknown,0'), unknown)).not.toEqual([])
 })
 
+test.each([
+  ['a blank cost', '1000,100,0,'],
+  ['a blank token count', ',100,0,0'],
+  ['a cost of spaces', '1000,100,0,  '],
+])('catches %s where a zero or a count was reported', (_, amounts) => {
+  const row = 'jon-snow,stand-in/model:free,1,accepted,'
+  const csv = renderBudget(withRetry).replace(`${row}1000,100,0,0`, `${row}${amounts}`)
+  expect(checkBudget(csv, withRetry).join()).toContain('Row 1')
+})
+
 test('catches a wrong count of calls', () => {
   expect(checkBudget(renderBudget(withRetry).replace('8 of 10', '7 of 10'), withRetry)).not.toEqual([])
 })

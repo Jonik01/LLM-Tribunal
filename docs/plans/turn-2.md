@@ -246,3 +246,4 @@ Run on 2026-12-29. Each check was switched off alone, all tests were run, and th
 - **Commit `9a9ffde` was pushed with one failing test.** The stricter check reports two problems for a missing argument, the test expected one, and a filter on the output hid the exit code. The next commit fixes the test, and later runs stop on a failure.
 - **`src/tribunal/files.ts` was added.** It makes and checks both files, so that the website in turn 4 can use the same step as the command.
 - **The first test for "advocates before judges" was wrong,** not the code: it counted an earlier judge as an advocate.
+- **A second review of the code found that the budget check accepted a blank amount as zero,** because the check turned the text into a number and a blank becomes 0. It now compares the written text exactly.

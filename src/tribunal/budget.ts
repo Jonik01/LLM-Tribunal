@@ -47,9 +47,10 @@ export function checkBudget(csv: string, record: TrialRecord): string[] {
     if (row[0] !== call.seat || row[2] !== String(call.attempt) || row[3] !== call.result) {
       problems.push(`Row ${i + 1} of the budget is not call ${i + 1} of the trial.`)
     }
+    // Compared as text: a blank cell converted to a number would pass as zero.
     amounts(call).forEach((amount, column) => {
       const written = row[4 + column]
-      if (amount === undefined ? written !== unknown : Number(written) !== amount) {
+      if (written !== show(amount)) {
         problems.push(`Row ${i + 1} of the budget gives ${header[4 + column]} as "${written}", but the call reported ${amount ?? 'nothing'}.`)
       }
     })

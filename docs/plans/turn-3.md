@@ -100,6 +100,12 @@ Files: `runs/real/2026-12-29T20-23-46-117Z/`. The trial was complete at the firs
 - **The daily limit on trials:** one trial used 7 calls, as planned. One trial is too little to change the limit, so it stays at 10 calls left.
 - **Quality:** all statements passed the automatic checks, and the first reading still found many problems: missing admissions, guesses stated as facts, a fact cited for something it does not say, and judges who skip most of their own questions. They are listed in `reading.md`, next to the protocol.
 
+### Changes before the second trial
+
+Five rules were added to the prompts, one commit each. They answer problems in the first reading: missing admissions, judges who skip their own questions, facts and guesses used wrongly, an event after the killing, and alternatives that nobody tested. The rule about events after the killing was already there, but as the second half of a sentence about profiles, so it was easy to miss. It now has a line of its own.
+
+The second trial uses the same model and limits, so that only the prompts differ. Even so, one trial against one proves nothing: the same prompts can give different answers each time.
+
 ## Review focus
 
 1. **The key in an error text.** Hidden, also when the server repeats it. (Task 4)
@@ -183,6 +189,17 @@ The block that keeps tests away from the internet has a test, but was not switch
 | A real trial only with --real | 4 | writes both files of a complete trial |
 | Candidate test stops at a cost | 1 | a cost above zero stops everything |
 | Candidate test makes at most 8 calls | 1 | refuses more than eight models, and a model that is not free |
+
+After the first real trial, for the new prompt rules and the seconds. Every new test was also seen to fail before its change was made.
+
+| Switched off | Tests that failed | One of them |
+| --- | --- | --- |
+| Rule on admissions | 48 | has one row per call, retries included, then the totals |
+| Rule on the five questions | 31 | has one row per call, retries included, then the totals |
+| Rule on events after the killing, for judges only | 31 | has one row per call, retries included, then the totals |
+| Rule on alternatives, for advocates only | 48 | has one row per call, retries included, then the totals |
+| Seconds of a call | 2 | the seconds of each call and of the whole trial are recorded |
+| Seconds of the trial compared | 1 | a changed time is caught, for a call and for the trial |
 
 ## Decisions made while building, and what failed
 

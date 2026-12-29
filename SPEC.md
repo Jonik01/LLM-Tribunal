@@ -70,6 +70,16 @@ Grey Worm's profile says that he arrested Jon after the killing, while the evide
 
 The code that prepares a judge's material accepts only the charge sheet and four arguments. It has no input through which another ruling could arrive. A second check looks at every request just before it is sent. It takes out everything the seat may see and the fixed wording of our prompts, and stops the trial if anything is missing or left over.
 
+### What every agent is told, besides the case
+
+The wording is ours, in `src/tribunal/prompts.ts`. It is the same for all four advocates, and the same for all three judges except for the one sentence about the limit in each profile. No seat is told what to conclude. The first real trial showed that these rules have to be said plainly:
+
+- Advocates state every admission listed under "Must admit" in their profile.
+- Judges deal with each of the five questions in their profile, with more than two reasons if needed.
+- A fact is cited only for what it says. What comes from the series is listed as a scene. A claim about what someone would do is a guess, and a guess must support the point it stands under.
+- Nothing that happens after the killing is cited, not even as a sign of motive.
+- Whoever proposes or rejects an alternative to killing asks the four questions of the evidence rules about it.
+
 ### What each agent returns
 
 Agents are asked in plain text to answer in JSON, a structured format. Our own checks validate the answer, and the app turns it into readable text. JSON inside a code block or with text around it is accepted, also when that text has braces of its own. There must be exactly one JSON object, and it must be complete. An answer that was cut off at the length limit has failed, even if it can be read. An answer with a part we did not ask for fails, because dropping that part would change what the agent said. We do not rely on OpenRouter to enforce the structure, because only three of the six candidate models state that they support that.
@@ -84,7 +94,7 @@ Each judge's profile sets a limit of its own, and the instructions repeat it: Ju
 ### The two files
 
 - **`protocol.md`**: case, date, model used in each seat, the charge sheet, the four arguments in full and the three rulings in full, given equal weight, with no summary after them.
-- **`budget.csv`**: we read "a budget of the tokens and cost of the run" as what the trial used, set against its limits. One row per model call, including failed attempts and retries, with seat, model, attempt, result, input tokens, output tokens, reasoning tokens and cost in US dollars. The last rows give the total tokens, the total cost, the calls this trial used out of its 10, and the free calls left today. Token counts and costs are the ones OpenRouter reports with [each response](https://openrouter.ai/docs/cookbook/administration/usage-accounting.md). The reported cost must be 0, and a trial ends if it is not. A count or cost that was not reported is written as `unknown`, never as zero, and then its total is `unknown` too.
+- **`budget.csv`**: we read "a budget of the tokens and cost of the run" as what the trial used, set against its limits. One row per model call, including failed attempts and retries, with seat, model, attempt, result, input tokens, output tokens, reasoning tokens, cost in US dollars and seconds. The last rows give the total tokens, the total cost, the seconds of the whole trial, the calls this trial used out of its 10, and the free calls left today. Token counts and costs are the ones OpenRouter reports with [each response](https://openrouter.ai/docs/cookbook/administration/usage-accounting.md). The seconds of the calls are not added up, because calls run at the same time. The reported cost must be 0, and a trial ends if it is not. A count or cost that was not reported is written as `unknown`, never as zero, and then its total is `unknown` too.
 
 A trial with stand-in models says in both files that its text does not come from real models and is not evidence. It is written to `runs/stand-in/`, which is not kept in the repository.
 
@@ -176,7 +186,7 @@ Each check has a test that feeds it a deliberately broken case and confirms that
 | Facts exist | A point without an agreed fact, or citing one that does not exist, such as F9. A guess with no supporting facts listed | Every trial |
 | Full panel | A trial with six statements presented as finished | Tests, and every trial |
 | No combined verdict | A tally, majority or overall answer in the protocol or on the page | Tests |
-| Budget adds up | A missing retry, a total that differs from its rows, an unknown cost shown as zero | Tests, and every trial |
+| Budget adds up | A missing retry, a total that differs from its rows, an unknown cost shown as zero, a wrong time | Tests, and every trial |
 | One press, one trial | A double click, a refresh or a dropped connection starting a second trial | Tests |
 | No paid model | A model without `:free` in its name, or a reported cost above zero | Tests, and every trial |
 | Allowance kept | A trial starting with fewer free calls left than the setting in section 5 requires (10 to start with), or making more than its maximum of 10 calls | Tests, and every trial |

@@ -150,6 +150,7 @@ Each check has a test that feeds it a deliberately broken case and confirms that
 | Full panel | A trial with six statements presented as finished | Tests, and every trial |
 | No combined verdict | A tally, majority or overall answer in the protocol or on the page | Tests |
 | Budget adds up | A missing retry, a total that differs from its rows, an unknown cost shown as zero | Tests, and every trial |
+| One trial, one bill | Netlify rerunning failed background work and starting a second paid trial | Tests, and every trial |
 | Case unchanged | An edit to the charge sheet or a profile | Tests |
 | No secrets | A key committed to the repository | Every push |
 

@@ -29,6 +29,7 @@ A college assignment. Seven AI agents hold a trial on one question: was Jon Snow
 - Keep each commit to one change, with a message that says honestly what it does, failures included.
 - Work on a branch. Pushing a working branch is fine. **Merging to `main` needs Jonathan's approval every time.** Never push straight to `main`.
 - Commits are authored as Jonathan, who directs the work; agents write most of the content. No Claude co-author line, and never add Claude as a collaborator.
+- Show the reasoning behind design and implementation choices. Before relying on a tool, check that Jonathan knows what it is and how it is used, and explain it if not.
 - Never commit keys or passwords.
 - Say "passed" only for a check that was run in this session.
 - A model that fails is reported as failed. Never swap in another model or invent a statement to finish a trial.

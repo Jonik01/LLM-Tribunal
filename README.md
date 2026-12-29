@@ -2,7 +2,7 @@
 
 Seven AI agents hold a trial on one question from *Game of Thrones*: was Jon Snow justified in killing Daenerys Targaryen? Four advocates argue separately, then three judges rule separately. The three verdicts are never combined. The reader decides.
 
-**Where it stands:** a whole trial runs from the command line with a stand-in for the AI models. Eight free AI models have been tried with one call each: `runs/model-tests/` has the results. One real trial has been run, with the same free model in every seat: `runs/real/` has its protocol, its budget and a first reading of its weak points. There is no website yet. `PLAN.md` shows what comes next.
+**Where it stands:** a whole trial runs from the command line with a stand-in for the AI models. Eight free AI models have been tried with one call each: `runs/model-tests/` has the results. Two real trials have been run, with the same free model in every seat: `runs/real/` has their protocols, their budgets and a first reading of their weak points. There is no website yet. `PLAN.md` shows what comes next.
 
 ## Try it
 

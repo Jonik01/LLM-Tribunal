@@ -106,6 +106,28 @@ Five rules were added to the prompts, one commit each. They answer problems in t
 
 The second trial uses the same model and limits, so that only the prompts differ. Even so, one trial against one proves nothing: the same prompts can give different answers each time.
 
+### What the second real trial showed, 2026-12-29
+
+Files: `runs/real/2026-12-29T20-32-46-385Z/`. Complete at the first try: seven calls, no retry, cost 0. Same model and limits, new prompts.
+
+| Seat | Seconds | Output tokens |
+| --- | --- | --- |
+| Jon Snow | 73.8 | 5,859 |
+| Tyrion Lannister | 77.4 | 6,923 |
+| Daenerys Targaryen | 88.1 | 7,180 |
+| Grey Worm | 108.3 | 5,965 |
+| Judge A | 23.7 | 1,922 |
+| Judge B | 39.9 | 2,841 |
+| Judge C | 142.7 | 9,754 |
+
+- **Time is now the main risk.** The whole trial took 251.7 of the 280 seconds, against 177 for the first. Seconds for each seat vary widely, mostly with how long the model reasons. A retry of the slowest judge would not have fitted.
+- **Length:** the longest answer came within 246 tokens of the limit of 10,000. A little more and it would have failed.
+- **Quality:** the first reading finds that the missing admissions and the event after the killing are gone. Copied phrases, facts cited for what they do not say, and untested alternatives remain. New problems include a judge whose doubt points the wrong way, and one that leaves out the limit in its profile. One trial against one does not show that the prompts caused any of this.
+- **A third trial was not run.** The plan allowed one only if the second had been incomplete.
+- **The daily limit on trials** stays at 10 calls left. Both trials used 7.
+
+**Suggested next, for the owner to decide:** keep these two trials as the record for one model, and do not choose this model for the website yet. Its reasoning takes most of the time and tokens. The model list says that reasoning can be switched off for this model, and that `particle-1` offers several levels. Both could be tried within the three calls that the plan keeps for a second look at candidates.
+
 ## Review focus
 
 1. **The key in an error text.** Hidden, also when the server repeats it. (Task 4)
@@ -155,11 +177,11 @@ One call per model, one after another, with Jon Snow's prompt and the real case.
 
 ### Task 9: The first real trial (up to 30 calls)
 - [x] Commit first. Run a trial, commit both files whatever the outcome.
-- [ ] Fix prompts in separate commits, and run again. At most 3 trials in all; one has been run.
+- [x] Fix prompts in separate commits, and run again. At most 3 trials in all; two have been run.
 - [x] Revisit the daily trial limit against what the trials used.
 
 ### Task 10: Reading the protocol by hand
-- [x] An AI agent makes a first reading, for the same things as below.
+- [x] An AI agent makes a first reading of each trial, for the same things as below.
 - [ ] A person reads the recorded protocol for the nine things in `SPEC.md` section 7, and also for: evidence from the novels, interviews or later events; a judge who claims to be Kant, Mill or Arendt or to know their verdict; a side that is clearly weaker because of our prompts. The findings are written next to the protocol.
 
 ---

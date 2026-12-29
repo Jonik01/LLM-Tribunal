@@ -67,6 +67,15 @@ describe('rules that the first real trial showed are needed', () => {
     for (const text of toAdvocates) expect(text).not.toContain('five questions')
   })
 
+  test('everyone is told what a fact, a scene and a guess may be used for', () => {
+    for (const text of [...toAdvocates, ...toJudges]) {
+      expect(text).toMatch(/only for what that fact itself says/)
+      expect(text).toMatch(/as a scene, not under a fact number/)
+      expect(text).toMatch(/would do or would have done is a guess, wherever it stands/)
+      expect(text).toMatch(/only guesses you rely on, under the point they support/)
+    }
+  })
+
   test('the wording is the same for all advocates, and the same for all judges', () => {
     const plain = (text: string, seat: SeatId) =>
       [seat, c.profiles[seat].trim(), ...Object.values(fixed.judgeLimits)].reduce((rest, own) => rest.replace(own, ''), text)

@@ -13,7 +13,7 @@ const pointShape = `{
       "claim": "...",
       "facts": ["F1"],
       "scenes": ["a scene from the series that you cite, if any"],
-      "guesses": [{ "guess": "something the facts do not settle, if any", "facts": ["F1"] }]
+      "guesses": [{ "guess": "something you rely on that the facts do not settle, if any", "facts": ["F1"] }]
     }`
 
 /** Wording that never changes. The separation check allows exactly this, the case, and what the seat may see. */
@@ -34,7 +34,7 @@ export const fixed = {
   advocateDuty: 'State plainly, somewhere in your statement, every admission listed under "Must admit" in your profile.',
   judgeDuty: 'Deal with each of the five questions in your profile somewhere in your statement. Give more than two reasons if you need them.',
   jsonRules:
-    'Cite agreed facts by number, such as F1. Label every guess as a guess and list the facts behind it. Use empty lists where you have no scene or guess. Add no other parts.',
+    'Cite an agreed fact by number, such as F1, and only for what that fact itself says. List what comes from the series as a scene, not under a fact number. Any claim about what someone would do or would have done is a guess, wherever it stands, and must be worded as one. List only guesses you rely on, under the point they support, with the facts behind them. Use empty lists where you have no scene or guess. Add no other parts.',
   advocateJson: `Answer with one JSON object and nothing else. Give exactly three points, a position of one sentence, and a closing of at most 120 words. Every point needs at least one agreed fact.
 {
   "position": "...",

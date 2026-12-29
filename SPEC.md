@@ -117,9 +117,9 @@ The last one is only a spare because OpenRouter showed no uptime for it on 2026-
 
 An account that never bought credit gets 50 free-model calls a day and 20 a minute. Extra accounts or keys do not add any. We assume that failed calls count too. A clean trial uses 7 calls. OpenRouter reports how many are left, so no database is needed.
 
-- **The public button** works while at least 20 calls are left: 10 for that trial and 10 kept for the lecturer. That gives 4 or 5 public trials a day.
-- **The lecturer's passcode** works while at least 10 calls are left, so at least one more trial is possible after the public ones stop. It goes into the submission notes.
-- **Below that**, the page explains why and offers the recorded trials.
+There is one rule: anyone can start a trial while at least 10 free calls are left that day, which is the most one trial can use. That gives 5 or 6 trials a day. Below 10, the page says when the count resets and offers the recorded trials.
+
+An earlier version kept some calls back for the lecturer behind a passcode. We dropped it on 2026-12-29 because Jonathan expects few visitors, and it would have added a password, a setting and tests to protect against traffic we do not expect. It can be added later. The risk we accept is that on a busy day the lecturer may find only recorded trials.
 
 Two trials started in the same moment may both see the same number. If the calls run out midway, the trial is shown as incomplete.
 
@@ -151,7 +151,7 @@ Sources, read on 2026-12-29: OpenRouter [limits](https://openrouter.ai/docs/limi
 
 One page, top to bottom:
 
-1. The question, the charge sheet, and a start button with the expected time and the number of public trials left today.
+1. The question, the charge sheet, and a start button with the expected time and the number of trials left today.
 2. Seven seats that show waiting, speaking, done or failed.
 3. The arguments in two columns, defense beside prosecution.
 4. The three rulings side by side, equal in size and color, always in the order A, B, C. No tally, no majority, no summary.
@@ -175,7 +175,7 @@ Each check has a test that feeds it a deliberately broken case and confirms that
 | Budget adds up | A missing retry, a total that differs from its rows, an unknown cost shown as zero | Tests, and every trial |
 | One press, one trial | A double click, a refresh or a dropped connection starting a second trial | Tests |
 | No paid model | A model without `:free` in its name, or a reported cost above zero | Tests, and every trial |
-| Allowance kept | A public trial starting with fewer than 20 calls left, a passcode trial with fewer than 10, or a trial making an eleventh call | Tests, and every trial |
+| Allowance kept | A trial starting with fewer than 10 calls left, or making an eleventh call | Tests, and every trial |
 | Case unchanged | An edit to the charge sheet, a profile, an output format or the evidence rules | Tests |
 | No secrets | A key committed to the repository | Every push |
 
@@ -204,7 +204,6 @@ These checks cannot judge what a statement means. For each recorded trial a pers
 | Which approach from section 2? | A: one app on Vercel, no database | Turn 2 | Open |
 | When does the repository become public? | Once this design is approved | Turn 2 | Open |
 | May the project cost money? | No | Turn 2 | Decided by Jonathan on 2026-12-29: no |
-| How are the 50 free calls a day shared? | Public trials stop at 20 left; the rest is for the lecturer | Turn 4 | Open |
 | Which line-up in step 2? | The free line-up in section 5, adjusted after testing | Turn 5 | Open |
 
 ### Build order

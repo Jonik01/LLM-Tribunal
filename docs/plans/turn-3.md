@@ -1,0 +1,135 @@
+# Turn 3: the first real trial, one model. Implementation plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: use superpowers:executing-plans to work through this plan task by task, inline, test first. Steps use checkbox (`- [ ]`) syntax.
+
+**Goal:** a recorded trial with one free model in all seven seats, timed, at a cost of exactly zero.
+
+**Architecture:** one new class behind the `ModelClient` interface from turn 2 talks to OpenRouter. The trial does not know which client it has. A separate small command tries each candidate model once.
+
+**Tech stack:** as in turn 2. No new packages: Node has `fetch`, and can read `.env` itself.
+
+**Spec:** `PLAN.md` turn 3; `SPEC.md` sections 3, 5 and 7.
+
+**This plan has two halves.** Tasks 1 to 7 are built and tested against a fake server on this computer, without one real call. Then the work stops for a review. Tasks 8 to 10 use real calls.
+
+## What the decisions rest on
+
+OpenRouter's documentation, read on 2026-12-29.
+
+| What it says | What we do |
+| --- | --- |
+| Errors before the model starts have an HTTP error status. Errors during generation come inside a 200 response, at the top level or on the choice, next to partial text. [Errors](https://openrouter.ai/docs/api_reference/errors-and-debugging.md) | Look in all three places. Never use the partial text |
+| 400, 401, 402, 403 and 404 mean that the request, the key, the credit, a limit or the model is wrong. 408, 502 and 503 are passing faults. (same page) | The first group is never retried. The second may be |
+| A 429 may give a time to wait, in `Retry-After` or `X-RateLimit-Reset`. A used-up daily limit gives the reset time. (same page) | Wait that long before the retry. If it is more than 60 seconds, do not retry. If no time is given, wait 10 seconds |
+| `GET /api/v1/key` returns `free_model_daily_requests` with `used`, `limit` and `remaining`, per UTC day. [Limits](https://openrouter.ai/docs/api_reference/limits.md) | `remaining` is the number of calls left. If it is missing, no trial starts |
+| `GET /api/v1/models/user` lists the models that the account's privacy settings allow. [Reference](https://openrouter.ai/docs/api/api-reference/models/list-models-filtered-by-user-provider-preferences-privacy-settings-and-guardrails.md) | Use it, and not the public list, to see whether a model can be called. A model whose listed price is not zero counts as not offered |
+| Reasoning counts against `max_tokens`. If it uses all of it, the answer is empty and `finish_reason` is `length`. [Reasoning](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens.md) | An answer that stops for `length` has failed, even if it can be read |
+| Effort levels take a share of `max_tokens`: `low` about 20%, `max` about 95%. (same page) `z-ai/glm-5.3:free` and `prime-intellect/intellect-4:free` cannot switch reasoning off, and use `max` unless told otherwise. [Model list](https://openrouter.ai/api/v1/models) | Ask for `low` where the model offers it. Leave the setting out where it does not |
+| Every response reports token counts. The cost is marked optional. [Response](https://openrouter.ai/docs/api_reference/overview.md) | Pass on what is there. Leave the rest blank |
+| Listing a paid model as a fallback can cost money. [Free models](https://openrouter.ai/docs/guides/routing/model-variants/free.md) | Never send a fallback list, a plugin or a tool |
+| Structured output is offered by `glm-5.3`, `intellect-4` and `particle-1` only. (model list) | Keep asking for JSON in plain text, as `SPEC.md` says |
+
+## Other decisions, and why
+
+| Decision | Why |
+| --- | --- |
+| Text with braces before the JSON: read every complete `{...}` in the answer, skip those that are not JSON, and accept only if exactly one is left | `I will use {three} points` should not fail an answer. Two JSON objects, or one that never closes, still fail. Nothing is added to or taken from the object |
+| An error can carry token counts and cost | A cut-off answer used tokens, and the budget must show them |
+| A signal from outside stops a trial | Turn 4 needs it when a visitor closes the page |
+| The stand-in stays the default. A real trial needs `--real` and `--model` | Nobody should use up free calls by accident |
+| Real trials go to `runs/real/` | Git ignores only `runs/stand-in/`, so real ones can be committed |
+| The key lives in a private field, and every error text is searched for it before anyone sees it | The key must not reach a log, a file or a screen |
+| Tests cannot reach the internet: `fetch` is blocked for any address except this computer | A mistake in a test must not use up free calls |
+
+## Candidates
+
+The six in `SPEC.md` section 5, and two more spares, because `nvidia/nemotron-3-ultra-550b-a55b:free` was up for only 2% of the day on 2026-12-29:
+
+- `google/gemma-4-31b-it:free`: up for 99.9% of the day. Same maker as Judge A's model, so it cannot stand in for every seat.
+- `nvidia/nemotron-3.5-super-vl:free`: up for 99.0% of the day. Its maker has no seat yet.
+
+## Calls
+
+50 free calls a day, and our own limit for this turn:
+
+| What | Calls at most |
+| --- | --- |
+| Candidate test | 8 |
+| A second look at up to 3 models with other settings | 3 |
+| Real trials with one model, 3 at most | 30 |
+| **Whole turn** | **41, and at most 30 in one day** |
+
+## Settings to decide from the results
+
+- **Answer length.** Starts at 10,000 tokens, up from the placeholder of 4,000, because reasoning counts too. Lowered or raised after the candidate test.
+- **Reasoning effort.** Starts at `low`. Raised only if the arguments are poor and time allows it.
+- **Time.** A trial has two rounds, so one call should take no more than 140 seconds, half of the 280. The candidate test stops a call at that point.
+
+## Questions the first real calls must answer
+
+1. Does a failed call count toward the 50? The candidate test asks for the calls left after every call.
+2. Does asking for the count use a call? It is asked twice in a row before the first call. If the number changes, the test stops asking in between.
+3. Does the account's privacy setting block a candidate? The public list is compared with the account's own list. This uses no model call.
+
+## Review focus
+
+1. **The key in an error text.** Hidden, also when the server repeats it. (Task 4)
+2. **A 200 response that holds an error next to half an answer.** A failed call, never a statement. (Task 4)
+3. **The daily limit reached in the middle.** No retry, no waiting until midnight. (Tasks 2 and 4)
+4. **A server that answers with a web page or half a JSON text.** A failed call with a readable reason. (Task 4)
+5. **A cost above zero.** Ends the trial or the candidate test at once. (Tasks 2 and 6)
+
+---
+
+### Task 1: Braces before the JSON
+**Changes:** `readJson` in `src/tribunal/statements.ts`.
+- [ ] Tests: `I will use {three} points: {"a":1}` is read; braces inside a text value are left alone; two JSON objects fail; an object that never closes fails, even if a smaller one inside it is complete. Fail, implement, pass, commit.
+
+### Task 2: What a failed call can say
+**Changes:** `ModelCallError(message, { canRetry?, waitMs?, tokens?, cost? })` in `src/models/client.ts`; `src/tribunal/trial.ts`.
+- [ ] Tests: the trial waits `waitMs` before the retry; it does not retry if waiting would leave too little time; tokens and cost of a failed call are in the record; a failed call with a cost above 0 ends the trial. Fail, implement, pass, commit.
+
+### Task 3: Stopping a trial from outside
+**Changes:** `TrialOptions.signal?: AbortSignal`.
+- [ ] Tests: stopped midway, the trial is incomplete, says that it was stopped and starts no more calls; stopped before the start, it makes none. Fail, implement, pass, commit.
+
+### Task 4: The OpenRouter client
+**Produces:** `src/models/free-models.ts` with `candidates: { model: string; effort?: 'low' | 'medium' }[]`; `src/models/openrouter.ts` with `class OpenRouter implements ModelClient { constructor(key: string, options?: { baseUrl?: string }); publiclyListed(models: string[], signal: AbortSignal): Promise<string[]> }`; `tests/fixtures/fake-server.ts`; `tests/no-network.ts`, loaded before every test.
+- [ ] Sending: the address, the key in the header, model, both messages, `max_tokens`, effort only where the table has one, no fallback list. A name without `:free` is refused and nothing is sent.
+- [ ] Reading: text, token counts and cost as reported; each left out when missing.
+- [ ] Errors, one test each: 400, 401, 402, 403, 404 are not retried; 408, 502, 503 are; 429 with a short wait, a long wait and no wait; an error at the top of a 200 and on its choice; empty answer; `length`; `content_filter`; no choices; a web page; no connection; an abort.
+- [ ] Key: not in any error text, not in `String(client)`, `JSON.stringify(client)` or `util.inspect(client)`.
+- [ ] `freeCallsLeft`: reads `remaining`, resets at the next midnight UTC, fails if the field is missing or not a whole number. `offered`: from the account's list, only at a price of zero, fails if the list is missing. Fail, implement, pass, commit.
+
+### Task 5: Real or stand-in on the command line
+**Changes:** `src/cli.ts`: `--real --model <name>`. The key comes from `OPENROUTER_API_KEY`, or from `.env` when the command starts.
+- [ ] Tests: the stand-in is the default; `--real` without a model or without a key does not start; a real trial against the fake server writes to `runs/real/` and is not labeled as a test run. Fail, implement, pass, commit.
+
+### Task 6: The candidate test
+**Produces:** `npm run try-models -- --real`; `src/try-models.ts` with `tryModels(options): Promise<string>`, which gives the text of the results file. Without `--real` it only says what it would do.
+
+One call per model, one after another, with Jon Snow's prompt and the real case. Results go to `runs/model-tests/<time>.md`: time, valid JSON or not, accepted or not, tokens, cost, the exact error, calls left, and each full answer.
+- [ ] Tests against the fake server: one call per model and never more than 8; does not start with too few calls left; a failing model does not stop the others; a cost above 0 does; a model that is not offered is listed and not called; the file is written even if a later step fails. Fail, implement, pass, commit.
+
+### Task 7: Documents
+- [ ] Show that the new checks can fail, as in turn 2. Update `SPEC.md`, `CLAUDE.md`, `README.md` and this plan. Push. **Stop and report.**
+
+### Task 8: The candidate test, for real (8 calls)
+- [ ] After the review: run it, commit the results file, answer the three questions above, choose the model and settings.
+
+### Task 9: The first real trial (up to 30 calls)
+- [ ] Commit first. Run a trial, commit both files whatever the outcome, fix prompts in separate commits. At most 3 trials.
+- [ ] Revisit the daily trial limit against what the trials used.
+
+### Task 10: Reading the protocol by hand
+- [ ] A person reads the recorded protocol for the nine things in `SPEC.md` section 7, and also for: evidence from the novels, interviews or later events; a judge who claims to be Kant, Mill or Arendt or to know their verdict; a side that is clearly weaker because of our prompts. The findings are written next to the protocol.
+
+---
+
+## Results: can each check fail?
+
+To be filled in by task 7.
+
+## Decisions made while building, and what failed
+
+None yet.

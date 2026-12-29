@@ -169,7 +169,7 @@ Each turn ends with working checks, updated documents and an entry in section 9.
 
 1. **Framing and design.** These documents, approved.
 2. **The trial without real models.** Case files, the trial, all checks and both files, run from the command line with the stand-in. Costs nothing.
-3. **First real trial, one model.** Read the protocol by hand, fix prompts, time the candidate models, record a trial. Needs an OpenRouter key, and access to openrouter.ai from the agents' environment.
+3. **First real trial, one model.** Read the protocol by hand, fix prompts, time the candidate models, record a trial. Needs an OpenRouter key. The agents' cloud environment cannot reach openrouter.ai, and Jonathan declined to open it on 2026-12-29, so real trials run on Jonathan's computer or on the hosted site, and Jonathan checks model names and prices on OpenRouter.
 4. **The website, online.** Mockups first. Needs a Vercel account.
 5. **Several models.** Record a trial with each line-up and compare them with the one from turn 3.
 6. **Ready to submit.** Go through the definition of done line by line, make sure the repository is public, and submit.

@@ -1,6 +1,6 @@
 # Build plan
 
-**Status: approved by the owner on 2026-12-29, with the daily trial limit adjustable.** The approval also covers the design in `SPEC.md`. Turn 2 is next.
+**Status: approved by the owner on 2026-12-29, with the daily trial limit adjustable.** The approval also covers the design in `SPEC.md`. Turns 1 and 2 are finished and approved. Turn 3 is next.
 
 ## What we are building
 

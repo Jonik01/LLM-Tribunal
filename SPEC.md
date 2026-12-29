@@ -233,3 +233,20 @@ Each turn ends with working checks, updated documents and an entry in section 9.
   - Paid models were planned first. The owner then ruled out spending money, so models, limits and checks were reworked around free models and OpenRouter's 50 free calls a day.
   - A passcode and calls kept back for the lecturer were added, then dropped because few visitors are expected.
   - The daily trial limit was first written as a fixed rule. The owner approved the plan on the condition that it can change if the build allows for it.
+
+### Turn 2: the trial without real models (2026-12-29)
+- **Specified:** one command that runs a whole trial with a stand-in for the models, applies every check in section 7 that does not need the website, and writes both files. The task plan, `docs/plans/turn-2.md`, was committed before any code.
+- **Built:** the trial, its prompts and checks, `protocol.md` and `budget.csv`, the stand-in, the command `npm run trial`, the case files in `case/`, and a GitHub workflow that runs the type check and the tests on every push.
+- **Verified:**
+  - All 169 tests passed, on the owner's computer and on GitHub.
+  - Every check was switched off in turn, 20 switches in all, and tests failed each time. With the checks on, one judge's prompt was made to leak another judge's verdict, and the trial stopped before sending it.
+  - The case files match the case pack word for word. The comparison caught a removed word and two swapped facts that were put in on purpose.
+  - A stand-in trial on the real case was run and both files were read. A second review read the code.
+  - Not checked: how real models behave (speed, quality, the answer format), which is turn 3, and "One press, one trial", which is turn 4.
+- **Learned and changed:**
+  - One commit was pushed with a failing test, because a filter on the output hid the failure. GitHub's check failed too, and the next commit fixed it.
+  - The check on what each seat may see first missed two arguments swapped under each other's names.
+  - The second review found that the budget check read a blank amount as zero.
+  - The first comparison of the case files raised a false alarm over a title that appears twice in the pack.
+  - One test was wrong while the code was right: it counted an earlier judge as an advocate.
+  - `main` is not protected yet, so GitHub does not stop a merge when the checks fail.

@@ -111,13 +111,13 @@ The first candidate is `z-ai/glm-5.3:free`. Turn 3 tries one statement from each
 | Judge C | `recursive/flint-v1.1:free` |
 | Spare | `nvidia/nemotron-3-ultra-550b-a55b:free` |
 
-The last one is only a spare because it was hardly up on 2026-12-29. Two more spares were added for that reason: `google/gemma-4-31b-it:free` and `nvidia/nemotron-3.5-super-vl:free`. All eight were offered at a price of zero that day. Nobody has yet tested them for speed, quality or JSON. Free models can be withdrawn at any time. A replacement is made in the repository, never silently during a trial.
+The last one is only a spare because it was hardly up on 2026-12-29. Two more spares were added for that reason: `google/gemma-4-31b-it:free` and `nvidia/nemotron-3.5-super-vl:free`. All eight were offered at a price of zero that day. Each was called once on 2026-12-29: `particle-1` and the two NVIDIA models gave an acceptable statement, `flint-v1.1` took more than 140 seconds, and the providers of the other four refused the call as too busy. One call says little, so the line-up stays open. Free models can be withdrawn at any time. A replacement is made in the repository, never silently during a trial.
 
 **Each side gets the same pair of models**, so neither wins by having the stronger writer. Each judge gets a model from a different maker. The price is that when two judges disagree, the reader cannot tell whether the philosophy or the model caused it. The step 1 trial, where all judges share a model, is kept for comparison, and the site says this plainly.
 
 ### The daily allowance
 
-An account that never bought credit gets 50 free-model calls a day and 20 a minute. Extra accounts or keys do not add any. We assume that failed calls count too. A clean trial uses 7 calls. OpenRouter reports how many are left, so no database is needed.
+An account that never bought credit gets 50 free-model calls a day and 20 a minute. Extra accounts or keys do not add any. Calls that a provider refuses at once seem not to count. A clean trial uses 7 calls. OpenRouter reports how many are left, so no database is needed. That number can lag by some minutes, so it may be too high right after a trial.
 
 To start with, there is one rule: anyone can start a trial while at least 10 free calls are left that day, which is the most one trial can use. That gives 5 or 6 trials a day. Below that, the page says when the count resets and offers the recorded trials.
 
@@ -147,7 +147,7 @@ Keys live in the hosting settings and never in the repository or the browser. Th
 
 ### Not confirmed
 
-Turn 3 checks both of these: whether failed calls count toward the 50, and whether asking OpenRouter for the count uses a call. OpenRouter's documentation says that the count runs per UTC day.
+The candidate test of 2026-12-29 showed that asking for the count uses no call, and that no privacy setting blocks a candidate. Still not known: whether a call that we stop for taking too long counts. OpenRouter's documentation says that the count runs per UTC day.
 
 Sources, read on 2026-12-29: OpenRouter [limits](https://openrouter.ai/docs/limits.md), [pricing](https://openrouter.ai/pricing), [questions and answers](https://openrouter.ai/docs/faq), [free models](https://openrouter.ai/collections/free-models) and [provider logging](https://openrouter.ai/docs/guides/privacy/provider-logging.md); [Groq limits](https://console.groq.com/docs/rate-limits); [Mistral plans](https://docs.mistral.ai/deployment/ai-studio/tier); [Vercel AI Gateway questions](https://vercel.com/docs/ai-gateway/faq).
 

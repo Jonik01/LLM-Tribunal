@@ -71,6 +71,16 @@ The six in `SPEC.md` section 5, and two more spares, because `nvidia/nemotron-3-
 2. Does asking for the count use a call? It is asked twice in a row before the first call. If the number changes, the test stops asking in between.
 3. Does the account's privacy setting block a candidate? The public list is compared with the account's own list. This uses no model call.
 
+### What the candidate test showed, 2026-12-29
+
+Results: `runs/model-tests/2026-12-29T20-16-16-694Z.md`. Eight calls were made. Three models answered, four were refused at once by their providers with a 429, and one was stopped at 140 seconds.
+
+1. **Do failed calls count?** Refused calls most likely do not. The count was 50 before the test and 47 several minutes after it, and three models had answered. Whether the call that we stopped at 140 seconds counts is not known: the number may still change, and it does not say which calls were counted.
+2. **Does asking for the count use a call?** No. It was asked twice before the first call and stayed the same.
+3. **Does a privacy setting block a candidate?** No. All eight were on the account's own list, so all eight were called.
+
+**New: the count lags.** It still said 50 after the first answer, and 49 after the third. A trial that starts right after another one can therefore see too many calls left. The same goes for the last rows of a budget file.
+
 ## Review focus
 
 1. **The key in an error text.** Hidden, also when the server repeats it. (Task 4)
@@ -115,7 +125,8 @@ One call per model, one after another, with Jon Snow's prompt and the real case.
 - [x] Show that the new checks can fail, as in turn 2. Update `SPEC.md`, `CLAUDE.md`, `README.md` and this plan. Push. **Stop and report.**
 
 ### Task 8: The candidate test, for real (8 calls)
-- [ ] After the review: run it, commit the results file, answer the three questions above, choose the model and settings.
+- [x] After the review: run it, commit the results file, answer the three questions above.
+- [ ] Choose the model and settings.
 
 ### Task 9: The first real trial (up to 30 calls)
 - [ ] Commit first. Run a trial, commit both files whatever the outcome, fix prompts in separate commits. At most 3 trials.

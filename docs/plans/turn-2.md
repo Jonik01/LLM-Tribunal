@@ -74,12 +74,12 @@ Each `src` file has a test of the same name in `tests/`. Commits: one per task, 
 
 **Produces:** `npm test`, `npm run typecheck`; `findKeys(text: string): string[]` and `checkTrackedFiles(cwd: string): string[]` in `scripts/secrets.ts`.
 
-- [ ] Commit `.gitignore` on its own, first: `.env`, `.env.*`, `node_modules/`, `dist/`, `coverage/`, `*.tsbuildinfo`, `runs/stand-in/`, `*.docx`.
-- [ ] Add `.gitattributes` (`case/** text eol=lf`), `package.json` (private, ESM, `engines.node >=22.12`), strict `tsconfig.json` with `noUncheckedIndexedAccess`, and install the packages.
-- [ ] Test `finds an OpenRouter-style key`: a key put together at run time from `sk-or-v1-` and 64 hex digits gives one hit; `sk-or-v1-...` in prose gives none. Hits are shortened, so a report never repeats a key.
-- [ ] Test `catches a key in a tracked file` in a temporary Git repository, and a tracked `.env`. Test `this repository has none`.
-- [ ] Watch them fail, implement, watch them pass.
-- [ ] Add the workflow: on push, read-only permission, Node 22, `npm ci`, `npm run typecheck`, `npm test`. Commit.
+- [x] Commit `.gitignore` on its own, first: `.env`, `.env.*`, `node_modules/`, `dist/`, `coverage/`, `*.tsbuildinfo`, `runs/stand-in/`, `*.docx`.
+- [x] Add `.gitattributes` (`case/** text eol=lf`), `package.json` (private, ESM, `engines.node >=22.12`), strict `tsconfig.json` with `noUncheckedIndexedAccess`, and install the packages.
+- [x] Test `finds an OpenRouter-style key`: a key put together at run time from `sk-or-v1-` and 64 hex digits gives one hit; `sk-or-v1-...` in prose gives none. Hits are shortened, so a report never repeats a key.
+- [x] Test `catches a key in a tracked file` in a temporary Git repository, and a tracked `.env`. Test `this repository has none`.
+- [x] Watch them fail, implement, watch them pass.
+- [x] Add the workflow: on push, read-only permission, Node 22, `npm ci`, `npm run typecheck`, `npm test`. Commit.
 
 ### Task 2: Seats, settings and case files
 
@@ -99,8 +99,8 @@ checkCaseFiles(dir: string): Promise<string[]>
 loadCase(dir: string): Promise<TribunalCase>   // throws if checkCaseFiles finds anything
 settings: Settings
 ```
-- [ ] Tests: a model without `:free` is a problem; one changed letter in any of the 11 files is a problem naming the file; so are a missing file and a missing fingerprint; `factIds` reads `F1`, `F2`... from lines that start with `F1.`; a case with no facts does not load.
-- [ ] Fixture: `tests/fixtures/case.ts` with made-up text and `writeFixtureCase(dir)`. Fail, implement, pass, commit.
+- [x] Tests: a model without `:free` is a problem; one changed letter in any of the 11 files is a problem naming the file; so are a missing file and a missing fingerprint; `factIds` reads `F1`, `F2`... from lines that start with `F1.`; a case with no facts does not load.
+- [x] Fixture: `tests/fixtures/case.ts` with made-up text and `writeFixtureCase(dir)`. Fail, implement, pass, commit.
 
 ### Task 3: Statements and their checks
 
@@ -117,10 +117,10 @@ checkJudge(text: string, factIds: string[]): Checked<JudgeStatement>
 renderAdvocate(s: AdvocateStatement): string    // used in the judges' material and in the protocol
 renderJudge(s: JudgeStatement): string
 ```
-- [ ] `readJson` tests: plain JSON, inside a code fence, with text around it; empty; prose refusal; cut off halfway; two objects.
-- [ ] `checkAdvocate` tests, each from a good statement with one thing broken: each missing part; blank text; 2 and 4 points; a two-sentence position; closing of 121 words (120 is accepted); a point without a fact; `F9`; a guess without facts; a guess citing `F9`; an extra field.
-- [ ] `checkJudge` tests: `PARTLY JUSTIFIED`, `justified`, one reason, a reason with neither fact nor scene; a reason with only a scene is accepted.
-- [ ] Render tests: scenes and guesses carry a visible label; line breaks inside a field cannot start a new heading. Fail, implement, pass, commit.
+- [x] `readJson` tests: plain JSON, inside a code fence, with text around it; empty; prose refusal; cut off halfway; two objects.
+- [x] `checkAdvocate` tests, each from a good statement with one thing broken: each missing part; blank text; 2 and 4 points; a two-sentence position; closing of 121 words (120 is accepted); a point without a fact; `F9`; a guess without facts; a guess citing `F9`; an extra field.
+- [x] `checkJudge` tests: `PARTLY JUSTIFIED`, `justified`, one reason, a reason with neither fact nor scene; a reason with only a scene is accepted.
+- [x] Render tests: scenes and guesses carry a visible label; line breaks inside a field cannot start a new heading. Fail, implement, pass, commit.
 
 ### Task 4: Model client and stand-in
 
@@ -135,7 +135,7 @@ class StandIn implements ModelClient { constructor(options?: { callsLeft?: numbe
 standInReply(seat: SeatId): ModelReply
 ```
 The stand-in reads the seat from the `Seat:` line that every set of instructions carries.
-- [ ] Tests: its answers pass the task 3 checks; each call lowers the calls left; at zero a call fails with `canRetry` false; its text says that it is a stand-in. Fail, implement, pass, commit.
+- [x] Tests: its answers pass the task 3 checks; each call lowers the calls left; at zero a call fails with `canRetry` false; its text says that it is a stand-in. Fail, implement, pass, commit.
 
 ### Task 5: Prompts and the separation check
 
@@ -150,8 +150,8 @@ withCorrection(prompt: Prompt, previousAnswer: string, problems: string[]): Prom
 checkRequest(prompt: Prompt, c: TribunalCase, seat: SeatId, args: FourArguments | undefined, own?: { answer: string; problems: string[] }): string[]
 ```
 `checkRequest` removes every piece the seat may see and the fixed wording of the prompts. A piece that is missing is a problem, and so is anything left over.
-- [ ] Prompt tests: an advocate gets the evidence rules, its own profile, the advocate format and the charge sheet; a judge gets the judge format and its own limit from `SPEC.md` section 4; a judge's material names no model; a correction lists the problems.
-- [ ] `checkRequest` tests with broken input: a changed charge sheet; another advocate's text; another judge's ruling in the material, in the instructions and in a correction; only the words `Judge A: JUSTIFIED`; a missing argument. Good prompts give no problems. Fail, implement, pass, commit.
+- [x] Prompt tests: an advocate gets the evidence rules, its own profile, the advocate format and the charge sheet; a judge gets the judge format and its own limit from `SPEC.md` section 4; a judge's material names no model; a correction lists the problems.
+- [x] `checkRequest` tests with broken input: a changed charge sheet; another advocate's text; another judge's ruling in the material, in the instructions and in a correction; only the words `Judge A: JUSTIFIED`; a missing argument. Good prompts give no problems. Fail, implement, pass, commit.
 
 ### Task 6: The trial
 
@@ -164,36 +164,36 @@ type TrialResult = TrialRecord | { outcome: 'not started'; reason: string }
 runTrial(options: { case: TribunalCase; lineUp: LineUp; client: ModelClient; settings?: Partial<Settings> }): Promise<TrialResult>
 checkFullPanel(record: TrialRecord): string[]        // in checks.ts
 ```
-- [ ] Not started, with zero calls made: 9 calls left (and the reason gives the reset time); a model not offered; a model without `:free`; the client cannot say how many calls are left.
-- [ ] Complete: 7 calls, 7 statements, all four advocates sent before any judge. Unique markers planted in each ruling and each argument, then every request searched for them.
-- [ ] Retries: a rejected answer is retried once with its own problems only; a second failure is incomplete and names the seat; four failing advocates use at most three retries; never an eleventh call; no judge is called when an argument is missing.
-- [ ] Review focus 1 to 4, and: a reported cost above 0 ends the trial; a retry does not start when less time is left than the first attempt took.
-- [ ] `checkFullPanel`: a record with six statements marked complete is a problem, and `runTrial` never returns one. Fail, implement, pass, commit.
+- [x] Not started, with zero calls made: 9 calls left (and the reason gives the reset time); a model not offered; a model without `:free`; the client cannot say how many calls are left.
+- [x] Complete: 7 calls, 7 statements, all four advocates sent before any judge. Unique markers planted in each ruling and each argument, then every request searched for them.
+- [x] Retries: a rejected answer is retried once with its own problems only; a second failure is incomplete and names the seat; four failing advocates use at most three retries; never an eleventh call; no judge is called when an argument is missing.
+- [x] Review focus 1 to 4, and: a reported cost above 0 ends the trial; a retry does not start when less time is left than the first attempt took.
+- [x] `checkFullPanel`: a record with six statements marked complete is a problem, and `runTrial` never returns one. Fail, implement, pass, commit.
 
 ### Task 7: The budget
 
 **Produces:** `renderBudget(record: TrialRecord): string`, `checkBudget(csv: string, record: TrialRecord): string[]`.
 
 Columns: `seat,model,attempt,result,input_tokens,output_tokens,reasoning_tokens,cost_usd`. Then the rows `TOTAL`, `CALLS USED` (`7 of 10`), `FREE CALLS LEFT TODAY` and `SOURCE`.
-- [ ] Tests on broken files: a missing retry row, a changed total, an unknown cost written as 0. Review focus 5. Good files give no problems. Fail, implement, pass, commit.
+- [x] Tests on broken files: a missing retry row, a changed total, an unknown cost written as 0. Review focus 5. Good files give no problems. Fail, implement, pass, commit.
 
 ### Task 8: The protocol
 
 **Produces:** `renderProtocol(record: TrialRecord): string`, `checkNoCombinedVerdict(protocol: string, record: TrialRecord): string[]`.
 
 Order: title, stand-in label if it applies, `INCOMPLETE` and reasons if it applies, case and date, model per seat, charge sheet, four arguments, three rulings A to C. Nothing follows the last ruling. The check removes what the case and the agents wrote and inspects the app's own words, so a judge may still write "majority".
-- [ ] Tests: everything appears in full and in order; an incomplete trial is marked at the top and names the missing seat; the check catches `2-1`, "majority", "overall verdict", a repeated verdict and a paragraph after ruling C. Fail, implement, pass, commit.
+- [x] Tests: everything appears in full and in order; an incomplete trial is marked at the top and names the missing seat; the check catches `2-1`, "majority", "overall verdict", a repeated verdict and a paragraph after ruling C. Fail, implement, pass, commit.
 
 ### Task 9: The command
 
 **Produces:** `npm run trial -- [--case <folder>] [--out <folder>]`; `runCli(args: string[], client: ModelClient, print: (line: string) => void): Promise<number>`. Exit code 0 complete, 1 incomplete, 2 not started or an error.
 
 Files go to `runs/stand-in/<time>/`. The output lists seats and calls, and never compares verdicts.
-- [ ] Tests in a temporary folder: both files for a complete and for an incomplete trial; no files when not started; the budget and combined-verdict checks run on every trial, and a problem marks the trial incomplete. Fail, implement, pass, commit.
+- [x] Tests in a temporary folder: both files for a complete and for an incomplete trial; no files when not started; the budget and combined-verdict checks run on every trial, and a problem marks the trial incomplete. Fail, implement, pass, commit.
 
 ### Task 10: Show that every check can fail
 
-- [ ] For each check in `SPEC.md` section 7 except "One press, one trial" (a website check, turn 4): switch the check off, run the tests, note which fail, restore it. Fill in the table below. Commit.
+- [x] For each check in `SPEC.md` section 7 except "One press, one trial" (a website check, turn 4): switch the check off, run the tests, note which fail, restore it. Fill in the table below. Commit.
 
 ### Task 11: The real case files
 
@@ -212,9 +212,37 @@ Needs `Tribunal_Jon_Snow_Case_Asset_Pack.docx` in this folder, SHA-256 `ff1af539
 
 ## Results: can each check fail?
 
-To be filled in by task 10.
+Run on 2026-12-29. Each check was switched off alone, all tests were run, and the check was restored. All 21 changes were caught. The third row is different: the check stayed on and the prompt was made to leak another judge's verdict. The trial then stopped before sending the request.
+
+"One press, one trial" belongs to the website and is not checked until turn 4.
+
+| Switched off | Tests that failed | One of them |
+| --- | --- | --- |
+| Same start (separation check) | 3 | catches an advocate given a different charge sheet |
+| Judges kept apart (separation check) | 7 | catches another judge's ruling in the instructions |
+| Judges kept apart (prompt leaks a ruling, check still on) | 18 | has one row per call, retries included, then the totals |
+| Complete statement: number of points | 3 | fails with 2 points |
+| Complete statement: number of reasons | 1 | fails with one reason |
+| Complete statement: closing length | 2 | allows a closing of 120 words and not 121 |
+| Complete statement: one-sentence position | 1 | fails when the position is two sentences |
+| Complete statement: missing or blank part | 5 | fails without its doubt |
+| Verdict wording | 7 | fails with the verdict "PARTLY JUSTIFIED" |
+| Facts exist: a fact that does not exist | 4 | fails when a point cites a fact that does not exist |
+| Facts exist: a point without a fact | 1 | fails when a point cites no agreed fact |
+| Facts exist: a guess without facts | 1 | fails when a guess lists no facts behind it |
+| Full panel | 2 | cannot show six statements as a finished trial |
+| No combined verdict | 11 | a protocol that combines the verdicts makes the trial incomplete |
+| Budget adds up | 5 | catches a retry that is left out |
+| No paid model: name | 2 | catches a model that is not free, and names the seat |
+| No paid model: reported cost | 1 | a reported cost above zero ends the trial |
+| Allowance kept: calls needed to start | 3 | writes nothing when the trial does not start |
+| Allowance kept: ten calls at most | 1 | never makes an eleventh call, whatever the retry settings say |
+| Case unchanged | 12 | catches one changed letter in charge-sheet.md, and does not load |
+| No secrets | 2 | finds an OpenRouter-style key, without repeating it |
 
 ## Decisions made while building, and what failed
 
 - **Two arguments swapped under each other's names** passed the first version of the separation check. It now treats each heading and its argument as one piece.
 - **Commit `9a9ffde` was pushed with one failing test.** The stricter check reports two problems for a missing argument, the test expected one, and a filter on the output hid the exit code. The next commit fixes the test, and later runs stop on a failure.
+- **`src/tribunal/files.ts` was added.** It makes and checks both files, so that the website in turn 4 can use the same step as the command.
+- **The first test for "advocates before judges" was wrong,** not the code: it counted an earlier judge as an advocate.

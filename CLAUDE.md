@@ -2,7 +2,7 @@
 
 A college assignment. Seven AI agents hold a trial on one question: was Jon Snow justified in killing Daenerys Targaryen? Four argue, three judge, and the reader decides.
 
-**Status:** design approved on 2026-12-29. Turn 2 in `PLAN.md` is next. There is no application code yet.
+**Status:** design approved on 2026-12-29. Turn 2 in `PLAN.md` is being built: `docs/plans/turn-2.md` shows how far it is. There is no website yet, and no real model has been called.
 
 ## Read first
 
@@ -45,4 +45,6 @@ A college assignment. Seven AI agents hold a trial on one question: was Jon Snow
 
 ## Commands
 
-None yet.
+- `npm install`: install the packages.
+- `npm test`: run all checks. Free, no network.
+- `npm run typecheck`: check the types.

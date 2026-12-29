@@ -47,8 +47,9 @@ interface TrialOptions {
 function untilAborted<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise((resolve, reject) => {
     const giveUp = () => reject(signal.reason)
-    if (signal.aborted) return giveUp()
-    signal.addEventListener('abort', giveUp, { once: true })
+    if (signal.aborted) giveUp()
+    else signal.addEventListener('abort', giveUp, { once: true })
+    // Always listen to the work, so that a failure after giving up is not left unhandled.
     work.then(resolve, reject).finally(() => signal.removeEventListener('abort', giveUp))
   })
 }

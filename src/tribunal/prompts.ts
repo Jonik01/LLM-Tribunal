@@ -31,6 +31,7 @@ export const fixed = {
     'judge-b': 'State likelihoods in words, not in numbers.',
     'judge-c': 'Do not use the phrase "banality of evil" as a slogan.',
   } satisfies Record<JudgeId, string>,
+  advocateDuty: 'State plainly, somewhere in your statement, every admission listed under "Must admit" in your profile.',
   jsonRules:
     'Cite agreed facts by number, such as F1. Label every guess as a guess and list the facts behind it. Use empty lists where you have no scene or guess. Add no other parts.',
   advocateJson: `Answer with one JSON object and nothing else. Give exactly three points, a position of one sentence, and a closing of at most 120 words. Every point needs at least one agreed fact.
@@ -77,7 +78,7 @@ export function advocatePrompt(c: TribunalCase, seat: AdvocateId): Prompt {
       seatLine(seat), fixed.advocateRole,
       fixed.rulesHeading, c.evidenceRules,
       fixed.profileHeading, c.profiles[seat], fixed.profileNote,
-      fixed.formatHeading, c.advocateFormat, fixed.jsonRules, fixed.advocateJson,
+      fixed.formatHeading, c.advocateFormat, fixed.advocateDuty, fixed.jsonRules, fixed.advocateJson,
     ),
     material: join(fixed.chargeHeading, c.chargeSheet),
   }

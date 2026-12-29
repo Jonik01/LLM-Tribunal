@@ -47,7 +47,7 @@ charge sheet ──┬─> Jon Snow     (defense)     ─┐
 5. Rulings are checked in the same way, and shown together once all three are in, so the first to arrive does not color how the others are read.
 6. The two files are offered for download.
 
-The whole trial has a deadline of 280 seconds, to stay inside the 300-second limit. A retry starts only if at least as much time is left as the first attempt took. If a model is busy, the retry first waits as long as OpenRouter asks, up to 60 seconds. Nobody has timed the free models yet, so turn 3 times every candidate before the website is built. If a trial cannot fit, we first try faster models, then one request per seat, with the server signing each statement so that a visitor cannot alter it on the way to the judges. An incomplete trial says which seat failed and why, and still produces both files. The protocol is marked INCOMPLETE at the top, and the budget shows what was used.
+The whole trial has a deadline of 280 seconds, to stay inside the 300-second limit. A retry starts only if at least as much time is left as the first attempt took. If a model is busy, the retry first waits as long as OpenRouter asks, up to 60 seconds. The first real trial took 177 seconds, which leaves little room for a slow retry. If a trial cannot fit, we first try faster models, then one request per seat, with the server signing each statement so that a visitor cannot alter it on the way to the judges. An incomplete trial says which seat failed and why, and still produces both files. The protocol is marked INCOMPLETE at the top, and the budget shows what was used.
 
 If the visitor closes the page, no further calls are started. Nothing is stored on the server.
 
@@ -98,7 +98,7 @@ The owner decided on 2026-12-29 that the project uses free plans and free models
 
 ### Step 1: one model in every seat
 
-The first real trial uses `nvidia/nemotron-3.5-super-vl:free`. The planned first candidate, `z-ai/glm-5.3:free`, was too busy to answer in the test. Of the three models that answered, this one leaves room for two rounds and a retry, and it followed the rules better than the fastest one. The choice rests on one answer from each model, and none has been tested as a judge. Turn 3 tries one statement from each of the six candidates below and two more spares, which costs eight calls, before choosing.
+The first real trial uses `nvidia/nemotron-3.5-super-vl:free`. The planned first candidate, `z-ai/glm-5.3:free`, was too busy to answer in the test. Of the three models that answered, this one leaves room for two rounds and a retry, and it followed the rules better than the fastest one. The choice rested on one answer from each model. That trial, on 2026-12-29, was complete: seven calls, 177 seconds, cost 0. A first reading by an AI agent found clear problems in what the agents wrote, listed in `runs/real/2026-12-29T20-23-46-117Z/reading.md`. Turn 3 tries one statement from each of the six candidates below and two more spares, which costs eight calls, before choosing.
 
 ### Step 2: several models
 

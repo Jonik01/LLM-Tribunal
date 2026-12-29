@@ -91,6 +91,15 @@ Results: `runs/model-tests/2026-12-29T20-16-16-694Z.md`. Eight calls were made. 
 
 **This rests on one answer from each model.** That answer was an advocate's. How this model behaves as a judge has not been tested.
 
+### What the first real trial showed, 2026-12-29
+
+Files: `runs/real/2026-12-29T20-23-46-117Z/`. The trial was complete at the first try: seven calls, no retry, cost 0. It took 177 of the 280 seconds, measured from outside. The time of each round is not known, because the trial does not record it.
+
+- **Answer length:** the longest answer took 6,873 tokens, and 33,004 in all, of which 28,067 were reasoning. The limit of 10,000 was enough.
+- **Time:** both rounds fitted. A retry of a slow judge might not have.
+- **The daily limit on trials:** one trial used 7 calls, as planned. One trial is too little to change the limit, so it stays at 10 calls left.
+- **Quality:** all statements passed the automatic checks, and the first reading still found many problems: missing admissions, guesses stated as facts, a fact cited for something it does not say, and judges who skip most of their own questions. They are listed in `reading.md`, next to the protocol.
+
 ## Review focus
 
 1. **The key in an error text.** Hidden, also when the server repeats it. (Task 4)
@@ -139,10 +148,12 @@ One call per model, one after another, with Jon Snow's prompt and the real case.
 - [x] Choose the model and settings.
 
 ### Task 9: The first real trial (up to 30 calls)
-- [ ] Commit first. Run a trial, commit both files whatever the outcome, fix prompts in separate commits. At most 3 trials.
-- [ ] Revisit the daily trial limit against what the trials used.
+- [x] Commit first. Run a trial, commit both files whatever the outcome.
+- [ ] Fix prompts in separate commits, and run again. At most 3 trials in all; one has been run.
+- [x] Revisit the daily trial limit against what the trials used.
 
 ### Task 10: Reading the protocol by hand
+- [x] An AI agent makes a first reading, for the same things as below.
 - [ ] A person reads the recorded protocol for the nine things in `SPEC.md` section 7, and also for: evidence from the novels, interviews or later events; a judge who claims to be Kant, Mill or Arendt or to know their verdict; a side that is clearly weaker because of our prompts. The findings are written next to the protocol.
 
 ---

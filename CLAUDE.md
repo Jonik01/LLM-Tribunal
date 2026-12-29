@@ -2,7 +2,7 @@
 
 A college assignment. Seven AI agents hold a trial on one question: was Jon Snow justified in killing Daenerys Targaryen? Four argue, three judge, and the reader decides.
 
-**Status:** design approved on 2026-12-29. Turn 2 in `PLAN.md`, the trial with stand-in models, was approved on 2026-12-29. Turn 3, the first real trial, is being built: `docs/plans/turn-3.md` shows how far it is. Eight free models have been called once each. There is no website yet, and no real trial has been run.
+**Status:** design approved on 2026-12-29. Turn 2 in `PLAN.md`, the trial with stand-in models, was approved on 2026-12-29. Turn 3, the first real trial, is being built: `docs/plans/turn-3.md` shows how far it is. Eight free models have been called once each, and one real trial has been run and is complete. There is no website yet.
 
 ## Read first
 
@@ -50,5 +50,5 @@ A college assignment. Seven AI agents hold a trial on one question: was Jon Snow
 - `npm test`: run all checks. Free, no network.
 - `npm run typecheck`: check the types.
 - `npm run try-models`: list the candidate models. With `-- --real` it calls each one once and writes the results to `runs/model-tests/`.
-- `npm run trial`: run a trial with stand-in models and write both files to `runs/stand-in/`. Add `-- --case <folder> --out <folder>` to change the folders. With `-- --real --model <name>` it calls a real free model and writes to `runs/real/`. **Not run with `--real` yet.**
+- `npm run trial`: run a trial with stand-in models and write both files to `runs/stand-in/`. Add `-- --case <folder> --out <folder>` to change the folders. With `-- --real --model <name>` it calls a real free model, uses 7 to 10 free calls, and writes to `runs/real/`.
 - `python scripts/extract_case.py <Word file> --compare`: compare `case/` with the case pack. Without `--compare` it also writes `case/` again.

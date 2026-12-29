@@ -1,0 +1,13 @@
+seat,model,attempt,result,input_tokens,output_tokens,reasoning_tokens,cost_usd,seconds
+jon-snow,nvidia/nemotron-3.5-super-vl:free,1,accepted,2107,5859,5058,0,73.8
+tyrion-lannister,nvidia/nemotron-3.5-super-vl:free,1,accepted,2129,6923,5910,0,77.4
+daenerys-targaryen,nvidia/nemotron-3.5-super-vl:free,1,accepted,2111,7180,6313,0,88.1
+grey-worm,nvidia/nemotron-3.5-super-vl:free,1,accepted,2052,5965,5249,0,108.3
+judge-a,nvidia/nemotron-3.5-super-vl:free,1,accepted,5256,1922,1091,0,23.7
+judge-b,nvidia/nemotron-3.5-super-vl:free,1,accepted,5271,2841,1947,0,39.9
+judge-c,nvidia/nemotron-3.5-super-vl:free,1,accepted,5273,9754,8787,0,142.7
+TOTAL,,,,24199,40444,34355,0,
+TRIAL SECONDS,,,,,,,,251.7
+CALLS USED,,,7 of 10,,,,,
+FREE CALLS LEFT TODAY,,,33,,,,,
+SOURCE,,,reported by OpenRouter,,,,,

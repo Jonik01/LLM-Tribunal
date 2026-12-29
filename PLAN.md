@@ -49,7 +49,7 @@ Each turn is one pull request that you approve. Before a turn starts, its detail
 
 ### Turn 4: the website, online
 - **Result:** the public page. You see mockups and choose a direction before it is built.
-- **Checked by:** a full live trial on the public address, started without an account; the page at the daily limit; a double click; and a phone-sized screen.
+- **Checked by:** a full live trial on the public address, started without an account; the page at the daily limit; a double click, a refresh and a dropped connection, none of which may start a second paid trial; the lecturer's passcode, right and wrong; and a phone-sized screen.
 
 ### Turn 5: several models
 - **Result:** one recorded trial with the low-cost models and one with the stronger ones, compared with turn 3. You choose which the site uses.
@@ -68,6 +68,7 @@ If time runs short, the comparison with the stronger models goes first. A trial 
 | After approving | Make the GitHub repository public, so GitHub can enforce the checks on `main` |
 | Before turn 3 | An OpenRouter account with $10 of credit, automatic top-up off, and a key limited to $0.50 a day. Check the model names and prices in `SPEC.md` section 5 there, because ours come from another site |
 | Before turn 4 | A Vercel account, signed in with GitHub |
+| Before turn 4, for the lecturer | A second OpenRouter key, also limited to $0.50 a day, and a passcode you choose |
 
 You get exact steps when each one is due. Keys go only into the ignored file on your computer and into Vercel's settings, never into the chat or the repository.
 
@@ -82,6 +83,8 @@ You get exact steps when each one is due. Keys go only into the ignored file on 
 | The most the site can spend | $0.50 a day on the public button, plus $0.50 a day on the lecturer's passcode, and never more than the credit you loaded |
 
 These are estimates from the length of the case files. Turn 3 replaces them with real numbers.
+
+At $0.50 a day the public button allows about 15 to 30 trials with the low-cost models, but only 2 or 3 with the stronger ones.
 
 ## What could go wrong
 

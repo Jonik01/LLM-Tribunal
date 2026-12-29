@@ -55,7 +55,7 @@ If the visitor closes the page, no further calls are started. Nothing is stored 
 
 ### Case files
 
-The charge sheet and seven profiles are copied word for word from the asset pack (version 1.0) into `case/`, one file each. There is one exception. The pack numbers its lists in a single run through the whole document, so the agreed facts are 11 to 18 and the open questions 19 to 24. We relabel them F1 to F8 and Q1 to Q6, in the same order, so statements can cite them. A list of file fingerprints is stored beside them, and a check fails if any case file changes.
+The charge sheet, the seven profiles, the two required output formats (advocate and judge) and the evidence rules, including the note on what is not allowed as evidence, are copied word for word from the asset pack (version 1.0) into `case/`, one file each. There is one exception. The pack numbers its lists in a single run through the whole document, so the agreed facts are 11 to 18 and the open questions 19 to 24. We relabel them F1 to F8 and Q1 to Q6, in the same order, so statements can cite them. A list of file fingerprints is stored beside them, and a check fails if any case file changes.
 
 ### A conflict inside the pack
 
@@ -77,7 +77,7 @@ Agents return structured data, which the app turns into readable text.
 - **Advocate:** position; three points; strongest point against, with the answer; doubt; closing.
 - **Judge:** verdict; main principle; two or more reasons; strongest objection, with the answer; doubt that would flip the verdict.
 
-Every point and reason also lists the agreed facts it rests on, any scenes cited from the series, and any guesses it contains. An advocate's point needs at least one agreed fact. A judge's reason needs an agreed fact or a scene. Guesses and scenes are shown with a visible label.
+Every point and reason also lists the agreed facts it rests on, any scenes cited from the series, and any guesses it contains. Each guess carries its own list of the facts behind it, because the pack says to list them. An advocate's point needs at least one agreed fact. A judge's reason needs an agreed fact or a scene. Guesses and scenes are shown with a visible label.
 
 Each judge's profile sets a limit of its own, and the instructions repeat it: Judge A says where the case goes beyond the books, Judge B states likelihoods in words, and Judge C does not use "banality of evil" as a slogan.
 
@@ -144,19 +144,29 @@ Each check has a test that feeds it a deliberately broken case and confirms that
 | --- | --- | --- |
 | Same start | Advocates given different charge sheets, or another advocate's text | Tests, and every trial |
 | Judges kept apart | A judge's material containing another ruling. Tests plant a unique marker in each ruling and search every request for it | Tests, and every trial |
-| Complete statement | A missing part, a number of points other than three, fewer than two reasons, a closing over 120 words | Every trial |
+| Complete statement | A missing part, a number of points other than three, fewer than two reasons, a closing over 120 words, an advocate's position longer than one sentence | Every trial |
 | Verdict wording | Anything except the two allowed verdicts | Every trial |
-| Facts exist | A point without an agreed fact, or citing one that does not exist, such as F9 | Every trial |
+| Facts exist | A point without an agreed fact, or citing one that does not exist, such as F9. A guess with no supporting facts listed | Every trial |
 | Full panel | A trial with six statements presented as finished | Tests, and every trial |
 | No combined verdict | A tally, majority or overall answer in the protocol or on the page | Tests |
 | Budget adds up | A missing retry, a total that differs from its rows, an unknown cost shown as zero | Tests, and every trial |
 | One trial, one bill | A double click, a refresh or a dropped connection starting a second paid trial | Tests |
-| Case unchanged | An edit to the charge sheet or a profile | Tests |
+| Case unchanged | An edit to the charge sheet, a profile, an output format or the evidence rules | Tests |
 | No secrets | A key committed to the repository | Every push |
 
 Tests use a stand-in for the models, so they are free and give the same result each time. GitHub runs them on every push, and a change goes into `main` only when they pass and Jonathan merges it. While the repository is private this may rest on our discipline, because GitHub's free plan limits branch protection to public repositories (from memory, to be confirmed). Making the repository public early would let GitHub enforce it.
 
-These checks cannot tell whether an argument is good, whether a cited scene happened, whether a guess was left unlabeled, whether an advocate admitted what the profile requires, whether anyone relied on events after the killing, or whether each judge kept to the limit in its profile. For each recorded trial a person reads the protocol for those six things and writes down what they found.
+These checks cannot judge what a statement means. For each recorded trial a person reads the protocol for these nine things and writes down what they found:
+
+- whether each argument is good;
+- whether each cited scene happened;
+- whether a guess was left unlabeled;
+- whether each advocate admitted what the profile requires;
+- whether an advocate broke the "Must not" list in its profile;
+- whether anyone relied on events after the killing;
+- whether each judge kept to the limit in its profile;
+- whether each judge dealt with the five questions its profile says it must ask;
+- whether suggested alternatives to the killing were tested as the evidence rules ask: could it work, was there time, who controlled Drogon and the armies, and what would failure cost?
 
 ## 8. Open questions and build order
 

@@ -1,6 +1,6 @@
 # Tribunal design
 
-**Status: proposed on 2026-12-29. Not approved yet.** Section 8 lists the choices that are the owner's to make. Everything else here is the agents' proposal unless it is marked as fixed by the assignment.
+**Status: approved by the owner on 2026-12-29, with the daily trial limit adjustable.** Section 8 lists the choices that are the owner's to make, and which are still open. The rest was proposed by agents and approved with the plan, unless it is marked as fixed by the assignment.
 
 ## 1. Purpose and scope
 
@@ -197,14 +197,14 @@ These checks cannot judge what a statement means. For each recorded trial a pers
 
 ## 8. Open questions and build order
 
-### Open choices
+### Choices
 
-`PLAN.md` holds the build plan that is waiting for approval.
+`PLAN.md` holds the approved build plan.
 
 | Question | Proposal | Needed before | Answer |
 | --- | --- | --- | --- |
-| Which approach from section 2? | A: one app on Vercel, no database | Turn 2 | Open |
-| When does the repository become public? | Once this design is approved | Turn 2 | Open |
+| Which approach from section 2? | A: one app on Vercel, no database | Turn 2 | Approved by the owner on 2026-12-29 |
+| When does the repository become public? | Once this design is approved | Turn 2 | Approved on 2026-12-29. The owner still has to make it public |
 | May the project cost money? | No | Turn 2 | Decided by the owner on 2026-12-29: no |
 | Which line-up in step 2? | The free line-up in section 5, adjusted after testing | Turn 5 | Open |
 
@@ -221,4 +221,13 @@ Each turn ends with working checks, updated documents and an entry in section 9.
 
 ## 9. Turn history
 
-No turns finished yet.
+### Turn 1: framing and design (2026-12-29)
+- **Specified:** agree on the problem, the design and the build plan before any code is written.
+- **Built:** `FRAMING.md`, this design, `PLAN.md`, `CLAUDE.md` and a copy of the assignment in `docs/assignment.md`. No application code.
+- **Verified:** the documents were reviewed and compared with the case pack, and the owner approved the plan. There is no code, so no automated checks were run. The free models have not been tried or timed.
+- **Learned and changed:**
+  - A review found gaps in the first design, including limits that did not cap spending and timing that nobody had tested. A later comparison with the case pack found four more. All were fixed in the documents.
+  - Hosting went from Vercel to Netlify when the lecturer's suggested tools became known, and back to Vercel because the owner's other project already draws on Netlify's free plan.
+  - Paid models were planned first. The owner then ruled out spending money, so models, limits and checks were reworked around free models and OpenRouter's 50 free calls a day.
+  - A passcode and calls kept back for the lecturer were added, then dropped because few visitors are expected.
+  - The daily trial limit was first written as a fixed rule. The owner approved the plan on the condition that it can change if the build allows for it.

@@ -1,6 +1,6 @@
 # Build plan
 
-**Status: waiting for approval, 2026-12-29.** Approving this plan also approves the design in `SPEC.md`. No code is written before that.
+**Status: approved by the owner on 2026-12-29, with the daily trial limit adjustable.** The approval also covers the design in `SPEC.md`. Turn 2 is next.
 
 ## What we are building
 
@@ -87,6 +87,6 @@ That limit is a starting value, not a fixed rule. It is one setting in the code,
 - **The day's calls are used up.** The page says when the count resets and offers recorded trials. We expect few visitors, so we accept that on a busy day the lecturer may find only recorded trials.
 - **Free models write worse than paid ones.** We say which model wrote what, and judge the quality in turn 3.
 
-## What approving means
+## What the approval covers
 
-Approval covers the design in `SPEC.md`, Vercel without a database, free models only, a daily limit on trials that is the same for everyone and can be adjusted, a public repository and this order of work. The models for the live site are settled in turn 5. Anything here can be changed: say what, and the plan is updated first.
+The approval covers the design in `SPEC.md`, Vercel without a database, free models only, a daily limit on trials that is the same for everyone and can be adjusted, a public repository and this order of work. The models for the live site are settled in turn 5. Anything here can be changed: say what, and the plan is updated first.

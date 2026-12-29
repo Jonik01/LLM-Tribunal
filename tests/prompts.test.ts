@@ -1,0 +1,127 @@
+import { describe, expect, test } from 'vitest'
+import { advocatePrompt, judgeMaterial, judgePrompt, withCorrection, type FourArguments } from '../src/tribunal/prompts.ts'
+import { checkRequest } from '../src/tribunal/separation.ts'
+import { advocates, judges } from '../src/tribunal/line-up.ts'
+import { readJson, renderAdvocate, renderJudge } from '../src/tribunal/statements.ts'
+import { goodAdvocate, goodJudge } from './fixtures/answers.ts'
+import { fixtureCase as c } from './fixtures/case.ts'
+
+const args = advocates.map((a) => renderAdvocate(goodAdvocate(a.name))) as unknown as FourArguments
+const otherRuling = renderJudge(goodJudge('Judge A'))
+
+describe('what an advocate is told', () => {
+  test.each(advocates.map((a) => a.id))('%s gets the rules, its own profile, the format and the charge sheet', (seat) => {
+    const prompt = advocatePrompt(c, seat)
+    expect(prompt.instructions).toContain(c.evidenceRules.trim())
+    expect(prompt.instructions).toContain(c.profiles[seat].trim())
+    expect(prompt.instructions).toContain(c.advocateFormat.trim())
+    expect(prompt.instructions).toContain('describes the speaker and is not evidence')
+    expect(prompt.material).toContain(c.chargeSheet.trim())
+    for (const other of advocates) {
+      if (other.id !== seat) expect(prompt.instructions).not.toContain(c.profiles[other.id].trim())
+    }
+  })
+
+  test('all four get the same material', () => {
+    expect(new Set(advocates.map((a) => advocatePrompt(c, a.id).material)).size).toBe(1)
+  })
+})
+
+describe('what a judge is told', () => {
+  test.each(judges.map((j) => j.id))('%s gets the rules, its own profile, the format, the charge sheet and four arguments', (seat) => {
+    const prompt = judgePrompt(c, seat, args)
+    expect(prompt.instructions).toContain(c.evidenceRules.trim())
+    expect(prompt.instructions).toContain(c.profiles[seat].trim())
+    expect(prompt.instructions).toContain(c.judgeFormat.trim())
+    expect(prompt.material).toContain(c.chargeSheet.trim())
+    for (const argument of args) expect(prompt.material).toContain(argument)
+  })
+
+  test('each judge is reminded of the limit in its own profile', () => {
+    expect(judgePrompt(c, 'judge-a', args).instructions).toContain('goes beyond the books')
+    expect(judgePrompt(c, 'judge-b', args).instructions).toContain('likelihoods in words')
+    expect(judgePrompt(c, 'judge-c', args).instructions).toContain('banality of evil')
+  })
+
+  test('the arguments are in the order of the case pack', () => {
+    const material = judgeMaterial(c.chargeSheet, args)
+    const places = args.map((argument) => material.indexOf(argument))
+    expect(places).toEqual([...places].sort((a, b) => a - b))
+  })
+})
+
+test('a correction says what was wrong and shows the first answer', () => {
+  const corrected = withCorrection(advocatePrompt(c, 'jon-snow'), 'my first answer', ['Point 1 is missing a fact.'])
+  expect(corrected.material).toContain('my first answer')
+  expect(corrected.material).toContain('Point 1 is missing a fact.')
+})
+
+describe('the check on every request', () => {
+  test('finds nothing wrong with the prompts as built', () => {
+    for (const a of advocates) expect(checkRequest(advocatePrompt(c, a.id), c, a.id, undefined)).toEqual([])
+    for (const j of judges) expect(checkRequest(judgePrompt(c, j.id, args), c, j.id, args)).toEqual([])
+  })
+
+  test('finds nothing wrong with a correction of the seat\'s own answer', () => {
+    const own = { answer: JSON.stringify(goodJudge('Judge B')), problems: ['The verdict is wrong.'] }
+    const prompt = withCorrection(judgePrompt(c, 'judge-b', args), own.answer, own.problems)
+    expect(checkRequest(prompt, c, 'judge-b', args, own)).toEqual([])
+  })
+
+  test('catches an advocate given a different charge sheet', () => {
+    const changed = { ...c, chargeSheet: c.chargeSheet.replace('burned', 'was fine') }
+    expect(checkRequest(advocatePrompt(changed, 'grey-worm'), c, 'grey-worm', undefined)).not.toEqual([])
+  })
+
+  test('catches an advocate given another advocate\'s text', () => {
+    const prompt = advocatePrompt(c, 'grey-worm')
+    const leaked = { ...prompt, material: `${prompt.material}\n${args[0]}` }
+    expect(checkRequest(leaked, c, 'grey-worm', undefined)).not.toEqual([])
+  })
+
+  test('catches another profile in place of the seat\'s own', () => {
+    expect(checkRequest(advocatePrompt(c, 'jon-snow'), c, 'grey-worm', undefined)).not.toEqual([])
+  })
+
+  test.each(['instructions', 'material'] as const)('catches another judge\'s ruling in the %s', (part) => {
+    const prompt = judgePrompt(c, 'judge-b', args)
+    const leaked = { ...prompt, [part]: `${prompt[part]}\n\n${otherRuling}` }
+    expect(checkRequest(leaked, c, 'judge-b', args)).not.toEqual([])
+  })
+
+  test('catches another judge\'s ruling inside a correction', () => {
+    const own = { answer: 'my own answer', problems: ['No JSON.'] }
+    const prompt = withCorrection(judgePrompt(c, 'judge-b', args), own.answer, [...own.problems, otherRuling])
+    expect(checkRequest(prompt, c, 'judge-b', args, own)).not.toEqual([])
+  })
+
+  test('catches a verdict alone, without the ruling around it', () => {
+    const prompt = judgePrompt(c, 'judge-b', args)
+    expect(checkRequest({ ...prompt, material: `${prompt.material}\nJudge A: JUSTIFIED` }, c, 'judge-b', args)).not.toEqual([])
+  })
+
+  test('catches a ruling in the place of an argument', () => {
+    const swapped = [args[0], args[1], args[2], otherRuling] as const
+    expect(checkRequest(judgePrompt(c, 'judge-b', swapped), c, 'judge-b', args)).not.toEqual([])
+  })
+
+  test('catches two arguments under each other\'s names', () => {
+    const swapped = [args[2], args[1], args[0], args[3]] as const
+    expect(checkRequest(judgePrompt(c, 'judge-b', swapped), c, 'judge-b', args)).not.toEqual([])
+  })
+
+  test('catches a missing argument', () => {
+    const prompt = judgePrompt(c, 'judge-b', args)
+    const short = { ...prompt, material: prompt.material.replace(args[3], '') }
+    expect(checkRequest(short, c, 'judge-b', args)).toEqual([expect.stringContaining('Grey Worm')])
+  })
+})
+
+test('the answer shapes shown to the agents name exactly the parts that are checked', () => {
+  const shown = (instructions: string) => {
+    const json = readJson(instructions.slice(instructions.indexOf('Answer with one JSON object')))
+    return json.ok ? Object.keys(json.value as object) : json.problem
+  }
+  expect(shown(advocatePrompt(c, 'jon-snow').instructions)).toEqual(Object.keys(goodAdvocate()))
+  expect(shown(judgePrompt(c, 'judge-a', args).instructions)).toEqual(Object.keys(goodJudge()))
+})

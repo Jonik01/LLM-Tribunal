@@ -56,8 +56,11 @@ The six in `SPEC.md` section 5, and two more spares, because `nvidia/nemotron-3-
 | --- | --- |
 | Candidate test | 8 |
 | A second look at up to 3 models with other settings | 3 |
+| One more call to each of the 4 models that were busy (added on 2026-12-29, see below) | 4 |
 | Real trials with one model, 3 at most | 30 |
 | **Whole turn** | **41, and at most 30 in one day** |
+
+The four extra calls do not raise the limit for the turn. Two trials used 14 calls instead of 30, and the third will not be run. With 8 calls for the first test, that makes 22 so far and at most 29 after the second look.
 
 ## Settings to decide from the results
 
@@ -127,6 +130,20 @@ Files: `runs/real/2026-12-29T20-32-46-385Z/`. Complete at the first try: seven c
 - **The daily limit on trials** stays at 10 calls left. Both trials used 7.
 
 **Suggested next, for the owner to decide:** keep these two trials as the record for one model, and do not choose this model for the website yet. Its reasoning takes most of the time and tokens. The model list says that reasoning can be switched off for this model, and that `particle-1` offers several levels. Both could be tried within the three calls that the plan keeps for a second look at candidates.
+
+### The second look: what is tried, and why
+
+One call for each, with the present prompts, in one run. A call that is refused or fails is not repeated.
+
+| Model | Setting | Why |
+| --- | --- | --- |
+| `nvidia/nemotron-3.5-super-vl:free` | reasoning switched off | Its reasoning took most of the time in both trials. The model list says that reasoning is optional for it. It lists no effort levels and no support for a reasoning budget, so off is the only documented choice |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | effort `medium`, as before | It answered in 7 seconds, and the new rules are about exactly what it did wrong |
+| `particle-ai/particle-1:free` | effort `none` | The lowest level it lists. It was tried with `low` before, and was good but slow |
+| `z-ai/glm-5.3:free`, `prime-intellect/intellect-4:free` | effort `low`, as before | Refused as too busy the first time |
+| `google/gemma-4-26b-a4b-it:free`, `google/gemma-4-31b-it:free` | not set, as before | Refused as too busy the first time |
+
+The last four were added because turn 5 needs five different models, and only two makers' models have answered so far.
 
 ## Review focus
 

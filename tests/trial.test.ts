@@ -218,6 +218,26 @@ describe('time', () => {
     expect(client.requests[0]!.signal.aborted).toBe(true)
   })
 
+  test('the seconds of each call and of the whole trial are recorded', async () => {
+    const client = scripted(async (seat, attempt) => {
+      await pause(isJudge(seat) ? 30_000 : 12_340)
+      if (seat === 'judge-b' && attempt === 1) throw new ModelCallError('Busy.', { waitMs: 5_000 })
+      return standInReply(seat)
+    })
+    const running = record(client)
+    await vi.advanceTimersByTimeAsync(100_000)
+    const result = await running
+    expect(result.outcome).toBe('complete')
+    expect(result.calls.map((call) => call.seconds)).toEqual([12.3, 12.3, 12.3, 12.3, 30, 30, 30, 30])
+    expect(result.seconds).toBe(77.3)
+  })
+
+  test('a call that never returns has the seconds until it was given up', async () => {
+    const running = record(scripted((seat) => (seat === 'jon-snow' ? never() : Promise.resolve(standInReply(seat)))))
+    await vi.advanceTimersByTimeAsync(280_000)
+    expect((await running).calls[0]!.seconds).toBe(280)
+  })
+
   test('a retry does not start when less time is left than the first attempt took', async () => {
     const client = scripted(async (seat) => {
       if (seat !== 'jon-snow') return standInReply(seat)

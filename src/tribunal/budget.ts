@@ -1,11 +1,11 @@
 import type { CallRecord, TrialRecord } from './trial.ts'
 
-const header = ['seat', 'model', 'attempt', 'result', 'input_tokens', 'output_tokens', 'reasoning_tokens', 'cost_usd']
+const header = ['seat', 'model', 'attempt', 'result', 'input_tokens', 'output_tokens', 'reasoning_tokens', 'cost_usd', 'seconds']
 const unknown = 'unknown'
 
-/** The four amounts of a call, in the order of the columns. What was not reported stays undefined. */
+/** The amounts of a call, in the order of the columns. What was not reported stays undefined. */
 function amounts(call: CallRecord): (number | undefined)[] {
-  return [call.tokens?.input, call.tokens?.output, call.tokens?.reasoning, call.cost]
+  return [call.tokens?.input, call.tokens?.output, call.tokens?.reasoning, call.cost, call.seconds]
 }
 
 /** A total is unknown if any part of it is, because a partial sum would look like a real total. */
@@ -19,11 +19,13 @@ const cell = (value: string) => (/[",\r\n]/.test(value) ? `"${value.replaceAll('
 export function renderBudget(record: TrialRecord): string {
   const rows = record.calls.map((call) => [call.seat, call.model, String(call.attempt), call.result, ...amounts(call).map(show)])
   const totals = [0, 1, 2, 3].map((column) => show(sum(record.calls.map((call) => amounts(call)[column]))))
-  const note = (label: string, value: string) => [label, '', '', value, '', '', '', '']
+  const note = (label: string, value: string) => [label, '', '', value, '', '', '', '', '']
   return [
     header,
     ...rows,
-    ['TOTAL', '', '', '', ...totals],
+    // Seconds have no total, because calls run at the same time.
+    ['TOTAL', '', '', '', ...totals, ''],
+    ['TRIAL SECONDS', '', '', '', '', '', '', '', show(record.seconds)],
     note('CALLS USED', `${record.calls.length} of ${record.maxCalls}`),
     note('FREE CALLS LEFT TODAY', show(record.callsLeft)),
     note('SOURCE', record.source === 'stand-in' ? 'stand-in text and made-up counts; not from real models' : 'reported by OpenRouter'),
@@ -65,5 +67,7 @@ export function checkBudget(csv: string, record: TrialRecord): string[] {
   }
   const used = rows.find((row) => row[0] === 'CALLS USED')?.[3]
   if (used !== `${record.calls.length} of ${record.maxCalls}`) problems.push(`The budget gives the calls used as "${used}".`)
+  const seconds = rows.find((row) => row[0] === 'TRIAL SECONDS')?.[8]
+  if (seconds !== show(record.seconds)) problems.push(`The budget gives the seconds of the trial as "${seconds}", but it took ${record.seconds}.`)
   return problems
 }

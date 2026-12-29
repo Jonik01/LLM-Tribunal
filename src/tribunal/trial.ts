@@ -16,6 +16,8 @@ export interface CallRecord {
   problems: string[]
   tokens?: TokenCounts
   cost?: number
+  /** From sending the request to the answer, or to giving up. */
+  seconds: number
 }
 
 export interface TrialRecord {
@@ -33,6 +35,8 @@ export interface TrialRecord {
   /** Free calls left today, after the trial. Missing when it could not be asked. */
   callsLeft?: number
   maxCalls: number
+  /** The whole trial. Less than the calls added up, because calls run at the same time. */
+  seconds: number
 }
 
 export type TrialResult = TrialRecord | { outcome: 'not started'; reason: string }
@@ -45,6 +49,9 @@ interface TrialOptions {
   /** Stops the trial, for example when the visitor closes the page. */
   signal?: AbortSignal
 }
+
+/** Rounded to a tenth. */
+const secondsSince = (start: number) => Math.round((Date.now() - start) / 100) / 10
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
@@ -70,7 +77,7 @@ export async function runTrial(options: TrialOptions): Promise<TrialResult> {
   const startedAt = new Date()
   const record: TrialRecord = {
     outcome: 'incomplete', source: client.source, startedAt, lineUp, chargeSheet: c.chargeSheet,
-    arguments: {}, rulings: {}, failures: [], calls: [], maxCalls: settings.maxCallsPerTrial,
+    arguments: {}, rulings: {}, failures: [], calls: [], maxCalls: settings.maxCallsPerTrial, seconds: 0,
   }
   const late = `The deadline of ${settings.deadlineMs / 1000} seconds passed.`
 
@@ -83,6 +90,8 @@ export async function runTrial(options: TrialOptions): Promise<TrialResult> {
     return undefined
   }, options.signal)
   if (refusal) return { outcome: 'not started', reason: refusal }
+
+  record.seconds = secondsSince(startedAt.getTime())
 
   const missing = checkFullPanel({ ...record, outcome: 'complete' })
   if (missing.length === 0 && record.failures.length === 0) record.outcome = 'complete'
@@ -130,7 +139,7 @@ async function hearEveryone(c: TribunalCase, client: ModelClient, settings: Sett
       const leaks = checkRequest(request, c, seat, args, own)
       if (leaks.length > 0) return fail(`A fault in this app: the request was stopped before it was sent. ${leaks.join(' ')}`, seat)
 
-      const call: CallRecord = { seat, model: record.lineUp[seat], attempt, result: 'failed', problems: [] }
+      const call: CallRecord = { seat, model: record.lineUp[seat], attempt, result: 'failed', problems: [], seconds: 0 }
       record.calls.push(call)
       const askedAt = Date.now()
       let canRetry = true
@@ -162,6 +171,8 @@ async function hearEveryone(c: TribunalCase, client: ModelClient, settings: Sett
           if (details.cost !== undefined) call.cost = details.cost
           if (isPaid(call)) return fail(paidProblem(call), seat)
         }
+      } finally {
+        call.seconds = secondsSince(askedAt)
       }
 
       const why = call.problems.join(' ')

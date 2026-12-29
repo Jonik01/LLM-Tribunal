@@ -113,7 +113,7 @@ describe('the check on every request', () => {
   test('catches a missing argument', () => {
     const prompt = judgePrompt(c, 'judge-b', args)
     const short = { ...prompt, material: prompt.material.replace(args[3], '') }
-    expect(checkRequest(short, c, 'judge-b', args)).toEqual([expect.stringContaining('Grey Worm')])
+    expect(checkRequest(short, c, 'judge-b', args).join()).toContain('Grey Worm')
   })
 })
 

@@ -214,6 +214,7 @@ Needs `Tribunal_Jon_Snow_Case_Asset_Pack.docx` in this folder, SHA-256 `ff1af539
 
 To be filled in by task 10.
 
-## Decisions made while building
+## Decisions made while building, and what failed
 
-None yet.
+- **Two arguments swapped under each other's names** passed the first version of the separation check. It now treats each heading and its argument as one piece.
+- **Commit `9a9ffde` was pushed with one failing test.** The stricter check reports two problems for a missing argument, the test expected one, and a filter on the output hid the exit code. The next commit fixes the test, and later runs stop on a failure.

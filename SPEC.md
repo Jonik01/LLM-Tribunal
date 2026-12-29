@@ -16,13 +16,18 @@ What would make this a failure even if it ran perfectly:
 
 | Approach | Gains | Costs |
 | --- | --- | --- |
-| **A. One TypeScript app on Vercel, no database (recommended)** | One codebase and one deployment. The site answers at once. Nothing stored, so nothing to leak or maintain | A trial must finish within 300 seconds, the free plan's limit. Trials are not saved on the server |
-| B. Python service on Render | No such time limit. Python is common for this kind of work | The free service sleeps after 15 minutes without visitors and takes about a minute to wake, so a grader's first visit may look broken. The page and the service become two parts |
-| C. Approach A plus a Supabase database | Every trial gets a permanent link and a history, and we can count trials per visitor | More to build, secure and explain, for features the assignment does not ask for |
+| **A. One TypeScript app on Netlify, using Netlify's built-in storage, called Blobs (recommended)** | Part of the lecturer's stack. Background work may run for 15 minutes. One account | The free plan gives 300 credits a month and a release to the live site costs 15. When the credits run out, all our sites pause until the next cycle. Netlify reruns failed background work by itself, so the app must make sure a rerun does not start a second paid trial. Test copies of the site share storage with the live one unless we separate them |
+| B. Netlify plus Supabase | The lecturer's full stack. A real database for history and per-visitor limits | A free Supabase project is paused after a week without use, so the site could be broken when it is graded. More to build and secure, for features the assignment does not ask for |
+| C. One TypeScript app on Vercel, no storage | Fewest parts | A trial must finish within 300 seconds. Outside the lecturer's stack |
+| D. Python service on Render | No such time limit | The free service sleeps after 15 minutes without visitors and takes about a minute to wake. Outside the lecturer's stack |
 
-A is recommended because the assignment asks for a trial that runs live and hands over two files, and A does that with the fewest parts. If saved trials become important, C can be added on top of A.
+An ordinary Netlify function stops after 60 seconds, whether or not it streams its answer, and we expect a trial to take about a minute. So on Netlify the trial has to run as background work, and that needs somewhere to leave its result for the page. Blobs does that without a second service. Supabase can be added if saved history becomes important.
 
-Limits checked on 2026-12-29: [Vercel functions](https://vercel.com/docs/functions/limitations), [Render free services](https://render.com/docs/free).
+A trial of two minutes should use about 0.3 credits (10 credits per GB-hour at the default 1 GB), so releases are the main use of credits. We release only on a merge to `main`, because publishing a preview costs nothing. Not confirmed: whether Blobs has its own price or limits on the free plan.
+
+The first version of this section recommended Vercel. It changed on 2026-12-29, when the lecturer's recommended tools became known.
+
+Checked on 2026-12-29: Netlify [functions](https://docs.netlify.com/build/functions/api/), [function limits](https://docs.netlify.com/build/functions/configuration/), [background functions](https://docs.netlify.com/build/functions/background-functions/), [credits](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/) and [Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/); [Supabase pricing](https://supabase.com/pricing); [Vercel functions](https://vercel.com/docs/functions/limitations); [Render free services](https://render.com/docs/free).
 
 ## 3. How a trial runs
 
@@ -42,9 +47,9 @@ charge sheet ──┬─> Jon Snow     (defense)     ─┐
 5. Rulings are checked in the same way, and shown together once all three are in, so the first to arrive does not color how the others are read.
 6. The two files are offered for download.
 
-The whole trial has a deadline of 280 seconds, to stay inside the 300-second limit. A retry starts only if there is time left for it. From published speeds we expect about a minute per trial, but nobody has timed it, so turn 3 times every candidate model before the website is built. If a trial cannot fit, we first try faster models, then split it into one request per seat. An incomplete trial says which seat failed and why, and still produces both files. The protocol is marked INCOMPLETE at the top, and the budget shows what was spent.
+The whole trial has a deadline of 5 minutes, well inside the 15-minute limit for background work. A retry starts only if there is time left for it. From published speeds we expect about a minute per trial, but nobody has timed it, so turn 3 times every candidate model before the website is built. If a trial cannot fit, we first try faster models, then a longer deadline. An incomplete trial says which seat failed and why, and still produces both files. The protocol is marked INCOMPLETE at the top, and the budget shows what was spent.
 
-If the visitor closes the page, no further calls are started.
+Closing the page does not stop a trial: it finishes, and its cost counts. The app stores a trial only so that the page can show it. Saved history stays out of scope.
 
 ## 4. What goes in and what comes out
 
@@ -158,7 +163,7 @@ These checks cannot tell whether an argument is good, whether a cited scene happ
 
 | Question | Proposal | Needed before | Answer |
 | --- | --- | --- | --- |
-| Which approach from section 2? | A: one app on Vercel, no database | Turn 2 | Open |
+| Which approach from section 2? | A: one app on Netlify with its built-in storage | Turn 2 | Open |
 | When does the repository become public? | Once this design is approved | Turn 2 | Open |
 | How much credit, and what daily limit? | $10 loaded, $0.50 a day, plus the passcode reserve | Turn 3 | Open |
 | Which line-up in step 2? | Low-cost, unless the protocols show it is too weak | Turn 5 | Open |
@@ -170,7 +175,7 @@ Each turn ends with working checks, updated documents and an entry in section 9.
 1. **Framing and design.** These documents, approved.
 2. **The trial without real models.** Case files, the trial, all checks and both files, run from the command line with the stand-in. Costs nothing.
 3. **First real trial, one model.** Read the protocol by hand, fix prompts, time the candidate models, record a trial. Needs an OpenRouter key. The agents' cloud environment cannot reach openrouter.ai, and Jonathan declined to open it on 2026-12-29, so real trials run on Jonathan's computer or on the hosted site, and Jonathan checks model names and prices on OpenRouter.
-4. **The website, online.** Mockups first. Needs a Vercel account.
+4. **The website, online.** Mockups first. Needs a Netlify account.
 5. **Several models.** Record a trial with each line-up and compare them with the one from turn 3.
 6. **Ready to submit.** Go through the definition of done line by line, make sure the repository is public, and submit.
 

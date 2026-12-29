@@ -82,6 +82,12 @@ describe('rules that the first real trial showed are needed', () => {
     }
   })
 
+  test('everyone is told to test an alternative with the four questions of the evidence rules', () => {
+    for (const text of [...toAdvocates, ...toJudges]) {
+      expect(text).toMatch(/propose or reject an alternative to killing.*could it work, was there time, who controlled Drogon and the armies, and what would failure cost/)
+    }
+  })
+
   test('the wording is the same for all advocates, and the same for all judges', () => {
     const plain = (text: string, seat: SeatId) =>
       [seat, c.profiles[seat].trim(), ...Object.values(fixed.judgeLimits)].reduce((rest, own) => rest.replace(own, ''), text)

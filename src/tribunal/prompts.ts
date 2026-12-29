@@ -34,6 +34,7 @@ export const fixed = {
   advocateDuty: 'State plainly, somewhere in your statement, every admission listed under "Must admit" in your profile.',
   judgeDuty: 'Deal with each of the five questions in your profile somewhere in your statement. Give more than two reasons if you need them.',
   killingRule: 'Do not cite anything that happens after the killing, not even as a sign of motive.',
+  alternativesRule: 'If you propose or reject an alternative to killing, answer for it: could it work, was there time, who controlled Drogon and the armies, and what would failure cost?',
   jsonRules:
     'Cite an agreed fact by number, such as F1, and only for what that fact itself says. List what comes from the series as a scene, not under a fact number. Any claim about what someone would do or would have done is a guess, wherever it stands, and must be worded as one. List only guesses you rely on, under the point they support, with the facts behind them. Use empty lists where you have no scene or guess. Add no other parts.',
   advocateJson: `Answer with one JSON object and nothing else. Give exactly three points, a position of one sentence, and a closing of at most 120 words. Every point needs at least one agreed fact.
@@ -80,7 +81,7 @@ export function advocatePrompt(c: TribunalCase, seat: AdvocateId): Prompt {
       seatLine(seat), fixed.advocateRole,
       fixed.rulesHeading, c.evidenceRules,
       fixed.profileHeading, c.profiles[seat], fixed.profileNote,
-      fixed.formatHeading, c.advocateFormat, fixed.advocateDuty, fixed.killingRule, fixed.jsonRules, fixed.advocateJson,
+      fixed.formatHeading, c.advocateFormat, fixed.advocateDuty, fixed.killingRule, fixed.alternativesRule, fixed.jsonRules, fixed.advocateJson,
     ),
     material: join(fixed.chargeHeading, c.chargeSheet),
   }
@@ -101,7 +102,7 @@ export function judgePrompt(c: TribunalCase, seat: JudgeId, args: FourArguments)
       seatLine(seat), fixed.judgeRole,
       fixed.rulesHeading, c.evidenceRules,
       fixed.profileHeading, c.profiles[seat], fixed.profileNote, fixed.judgeLimits[seat],
-      fixed.formatHeading, c.judgeFormat, fixed.judgeDuty, fixed.killingRule, fixed.jsonRules, fixed.judgeJson,
+      fixed.formatHeading, c.judgeFormat, fixed.judgeDuty, fixed.killingRule, fixed.alternativesRule, fixed.jsonRules, fixed.judgeJson,
     ),
     material: judgeMaterial(c.chargeSheet, args),
   }

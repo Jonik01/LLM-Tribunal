@@ -40,6 +40,15 @@ describe('trying the models', () => {
     expect(text).toContain('Calls made: 3')
   })
 
+  test('records the reasoning setting that each model was given', async () => {
+    const models = ['nvidia/nemotron-3.5-super-vl:free', 'z-ai/glm-5.3:free', 'a/one:free']
+    server.accountModels = () => listed(...models)
+    const text = await run(models)
+    expect(row(text, models[0]!)).toMatch(/\| switched off \|/)
+    expect(row(text, models[1]!)).toMatch(/\| effort: low \|/)
+    expect(row(text, models[2]!)).toMatch(/\| not set \|/)
+  })
+
   test('refuses more than eight models, and a model that is not free', async () => {
     await expect(run(Array.from({ length: 9 }, (_, i) => `a/m${i}:free`))).rejects.toThrow('8')
     await expect(run(['a/paid'])).rejects.toThrow(':free')

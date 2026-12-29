@@ -44,6 +44,13 @@ describe('what is sent', () => {
     expect(server.chats[1]!.body).not.toHaveProperty('reasoning')
   })
 
+  test('reasoning switched off, in the way each model offers', async () => {
+    await ask('nvidia/nemotron-3.5-super-vl:free')
+    await ask('particle-ai/particle-1:free')
+    expect(server.chats[0]!.body.reasoning).toEqual({ enabled: false })
+    expect(server.chats[1]!.body.reasoning).toEqual({ effort: 'none' })
+  })
+
   test('nothing at all for a model that is not free', async () => {
     await expect(ask('maker/model')).rejects.toMatchObject({ message: expect.stringContaining(':free'), details: { canRetry: false } })
     expect(server.seen).toHaveLength(0)

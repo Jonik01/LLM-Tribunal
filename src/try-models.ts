@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { loadDotEnv, openRouterKey } from './environment.ts'
 import { ModelCallError, type ModelReply, type TokenCounts } from './models/client.ts'
-import { candidates } from './models/free-models.ts'
+import { candidates, reasoningFor } from './models/free-models.ts'
 import { OpenRouter } from './models/openrouter.ts'
 import { within, untilAborted } from './time.ts'
 import { loadCase, type TribunalCase } from './tribunal/case-files.ts'
@@ -39,6 +39,12 @@ interface TryOptions {
   maxCallMs?: number
 }
 
+function showReasoning(model: string): string {
+  const reasoning = reasoningFor(model)
+  if (!reasoning) return 'not set'
+  return 'effort' in reasoning ? `effort: ${reasoning.effort}` : 'switched off'
+}
+
 const show = (value: number | undefined) => (value === undefined ? 'unknown' : String(value))
 const cell = (value: string) => value.replace(/\s+/g, ' ').replaceAll('|', '\\|')
 
@@ -51,12 +57,12 @@ function fenced(text: string): string {
 
 function render(tries: Try[], startedAt: Date, callsMade: number, askingUsesCall: boolean, stopped?: string): string {
   const rows = tries.map((t) => [
-    `\`${t.model}\``, t.seconds === undefined ? 'not called' : t.seconds.toFixed(1), t.validJson ? 'yes' : 'no', t.accepted ? 'yes' : 'no',
+    `\`${t.model}\``, showReasoning(t.model), t.seconds === undefined ? 'not called' : t.seconds.toFixed(1), t.validJson ? 'yes' : 'no', t.accepted ? 'yes' : 'no',
     show(t.tokens?.input), show(t.tokens?.output), show(t.tokens?.reasoning), show(t.cost), show(t.callsLeft), cell(t.problems.join(' ')) || 'none',
   ])
   const table = [
-    ['Model', 'Seconds', 'Valid JSON', 'Accepted', 'Input tokens', 'Output tokens', 'Of which reasoning', 'Cost in dollars', 'Free calls left after', 'Problems'],
-    Array<string>(10).fill('---'),
+    ['Model', 'Reasoning setting', 'Seconds', 'Valid JSON', 'Accepted', 'Input tokens', 'Output tokens', 'Of which reasoning', 'Cost in dollars', 'Free calls left after', 'Problems'],
+    Array<string>(11).fill('---'),
     ...rows,
   ].map((row) => `| ${row.join(' | ')} |`).join('\n')
   return `${[

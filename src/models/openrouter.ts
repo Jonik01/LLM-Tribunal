@@ -1,5 +1,5 @@
 import { ModelCallError, type Allowance, type ModelClient, type ModelReply, type ModelRequest, type TokenCounts } from './client.ts'
-import { candidates } from './free-models.ts'
+import { reasoningFor } from './free-models.ts'
 
 type Json = Record<string, unknown>
 
@@ -76,12 +76,12 @@ export class OpenRouter implements ModelClient {
     if (!model.endsWith(':free')) {
       throw new ModelCallError(`Nothing was sent: "${model}" is not a free model, because its name does not end in ":free".`, { canRetry: false })
     }
-    const effort = candidates.find((candidate) => candidate.model === model)?.effort
+    const reasoning = reasoningFor(model)
     const { body, headers } = await this.#send('/chat/completions', signal, {
       model,
       messages: [{ role: 'system', content: instructions }, { role: 'user', content: material }],
       max_tokens: maxAnswerTokens,
-      ...(effort ? { reasoning: { effort } } : {}),
+      ...(reasoning ? { reasoning } : {}),
     })
 
     const usage = readUsage(body)

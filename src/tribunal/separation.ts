@@ -44,7 +44,7 @@ export function checkRequest(
     ...(isAdvocate
       ? [...wording(fixed.advocateRole, fixed.advocateDuty, fixed.advocateJson), { name: 'the advocate format', text: c.advocateFormat }]
       : [
-          ...wording(fixed.judgeRole, fixed.judgeJson, fixed.judgeLimits[seat as JudgeId]),
+          ...wording(fixed.judgeRole, fixed.judgeDuty, fixed.judgeJson, fixed.judgeLimits[seat as JudgeId]),
           { name: 'the judge format', text: c.judgeFormat },
         ]),
   ]

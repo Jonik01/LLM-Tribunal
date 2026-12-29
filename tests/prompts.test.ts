@@ -59,6 +59,14 @@ describe('rules that the first real trial showed are needed', () => {
     for (const text of toJudges) expect(text).not.toContain('Must admit')
   })
 
+  test('judges are told to deal with all five of their questions', () => {
+    for (const text of toJudges) {
+      expect(text).toMatch(/each of the five questions in your profile/)
+      expect(text).toMatch(/more than two reasons/)
+    }
+    for (const text of toAdvocates) expect(text).not.toContain('five questions')
+  })
+
   test('the wording is the same for all advocates, and the same for all judges', () => {
     const plain = (text: string, seat: SeatId) =>
       [seat, c.profiles[seat].trim(), ...Object.values(fixed.judgeLimits)].reduce((rest, own) => rest.replace(own, ''), text)

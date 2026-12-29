@@ -32,6 +32,7 @@ export const fixed = {
     'judge-c': 'Do not use the phrase "banality of evil" as a slogan.',
   } satisfies Record<JudgeId, string>,
   advocateDuty: 'State plainly, somewhere in your statement, every admission listed under "Must admit" in your profile.',
+  judgeDuty: 'Deal with each of the five questions in your profile somewhere in your statement. Give more than two reasons if you need them.',
   jsonRules:
     'Cite agreed facts by number, such as F1. Label every guess as a guess and list the facts behind it. Use empty lists where you have no scene or guess. Add no other parts.',
   advocateJson: `Answer with one JSON object and nothing else. Give exactly three points, a position of one sentence, and a closing of at most 120 words. Every point needs at least one agreed fact.
@@ -99,7 +100,7 @@ export function judgePrompt(c: TribunalCase, seat: JudgeId, args: FourArguments)
       seatLine(seat), fixed.judgeRole,
       fixed.rulesHeading, c.evidenceRules,
       fixed.profileHeading, c.profiles[seat], fixed.profileNote, fixed.judgeLimits[seat],
-      fixed.formatHeading, c.judgeFormat, fixed.jsonRules, fixed.judgeJson,
+      fixed.formatHeading, c.judgeFormat, fixed.judgeDuty, fixed.jsonRules, fixed.judgeJson,
     ),
     material: judgeMaterial(c.chargeSheet, args),
   }

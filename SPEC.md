@@ -1,6 +1,6 @@
 # Tribunal design
 
-**Status: proposed on 2026-12-29. Jonathan has not approved it yet.** Section 8 lists the choices that are his. Everything else here is the agents' proposal unless it is marked as fixed by the assignment.
+**Status: proposed on 2026-12-29. Jonathan has not approved it yet.** Section 8 lists the choices that are Jonathan's. Everything else here is the agents' proposal unless it is marked as fixed by the assignment.
 
 ## 1. Purpose and scope
 
@@ -40,14 +40,14 @@ charge sheet ──┬─> Jon Snow     (defense)     ─┐
                                                                  protocol.md + budget.csv
 ```
 
-1. The visitor presses start. No text from the visitor ever reaches a model, so the site cannot be used as a free chatbot or be talked into something else.
+1. The visitor presses start. Before the trial starts, the app asks OpenRouter how many free calls are left today and whether all the chosen models are still offered. If the answer rules out a full trial, it does not start and the page says why, so no calls are wasted. No text from the visitor ever reaches a model, so the site cannot be used as a free chatbot or be talked into something else.
 2. The four advocates are called at the same time, in separate requests.
-3. Each statement is checked (section 7). A statement that fails gets one more attempt, with the list of what was wrong. A second failure ends the trial as incomplete.
+3. Each statement is checked (section 7). A statement that fails gets one more attempt, with the list of what was wrong. A second failure ends the trial as incomplete. A trial makes at most 10 calls: 7, plus up to 3 retries with at most one per seat.
 4. Only when all four pass are the three judges called, at the same time and in separate requests. All see the arguments in the pack's order, without the names of the models that wrote them.
 5. Rulings are checked in the same way, and shown together once all three are in, so the first to arrive does not color how the others are read.
 6. The two files are offered for download.
 
-The whole trial has a deadline of 280 seconds, to stay inside the 300-second limit. A retry starts only if there is time left for it. From published speeds we expect about a minute per trial, but nobody has timed it, so turn 3 times every candidate model before the website is built. If a trial cannot fit, we first try faster models, then one request per seat, with the server signing each statement so that a visitor cannot alter it on the way to the judges. An incomplete trial says which seat failed and why, and still produces both files. The protocol is marked INCOMPLETE at the top, and the budget shows what was spent.
+The whole trial has a deadline of 280 seconds, to stay inside the 300-second limit. A retry starts only if there is time left for it. Nobody has timed the free models yet, so turn 3 times every candidate before the website is built. If a trial cannot fit, we first try faster models, then one request per seat, with the server signing each statement so that a visitor cannot alter it on the way to the judges. An incomplete trial says which seat failed and why, and still produces both files. The protocol is marked INCOMPLETE at the top, and the budget shows what was used.
 
 If the visitor closes the page, no further calls are started. Nothing is stored on the server.
 
@@ -72,7 +72,7 @@ The code that prepares a judge's material accepts only the charge sheet and four
 
 ### What each agent returns
 
-Agents return structured data, which the app turns into readable text.
+Agents are asked in plain text to answer in JSON, a structured format. Our own checks validate the answer, and the app turns it into readable text. We do not rely on OpenRouter to enforce the structure, because only three of the six candidate models state that they support that.
 
 - **Advocate:** position; three points; strongest point against, with the answer; doubt; closing.
 - **Judge:** verdict; main principle; two or more reasons; strongest objection, with the answer; doubt that would flip the verdict.
@@ -84,55 +84,78 @@ Each judge's profile sets a limit of its own, and the instructions repeat it: Ju
 ### The two files
 
 - **`protocol.md`**: case, date, model used in each seat, the charge sheet, the four arguments in full and the three rulings in full, given equal weight, with no summary after them.
-- **`budget.csv`**: we read "a budget of the tokens and cost of the run" as what the trial spent, set against its limit. One row per model call, including failed attempts and retries, with seat, model, attempt, result, input tokens, output tokens, reasoning tokens and cost in US dollars. The last rows give the trial's total and its spending ceiling. Token counts and costs are the ones OpenRouter reports with [each response](https://openrouter.ai/docs/cookbook/administration/usage-accounting.md). A cost that was not reported is written as `unknown`, never as zero.
+- **`budget.csv`**: we read "a budget of the tokens and cost of the run" as what the trial used, set against its limits. One row per model call, including failed attempts and retries, with seat, model, attempt, result, input tokens, output tokens, reasoning tokens and cost in US dollars. The last rows give the total tokens, the total cost, the calls this trial used out of its 10, and the free calls left today. Token counts and costs are the ones OpenRouter reports with [each response](https://openrouter.ai/docs/cookbook/administration/usage-accounting.md). The reported cost must be 0, and a trial ends if it is not. A cost that was not reported is written as `unknown`, never as zero.
 
 The same trial can be run from the command line, which writes both files into `runs/`. Recorded trials kept there are the evidence for the definition of done.
 
-## 5. Models and spending
+## 5. Models and limits
+
+### No money
+
+Jonathan decided on 2026-12-29 that the project uses free plans and free models only. The OpenRouter account has no credit and no payment card, and a check rejects any model whose name does not end in `:free`.
 
 ### Step 1: one model in every seat
 
-`anthropic/claude-haiku-5.5`, at $0.10 per million input tokens and $0.50 per million output tokens. A trial should cost about one cent, so we can run many while fixing prompts and checks.
+The first candidate is `z-ai/glm-5.3:free`. Turn 3 tries one statement from each of the six candidates below, which costs six calls, before choosing.
 
 ### Step 2: several models
 
-Two candidate line-ups, with prices in dollars per million tokens, in / out:
+| Seats | Candidate |
+| --- | --- |
+| Jon Snow and Daenerys | `z-ai/glm-5.3:free` |
+| Tyrion and Grey Worm | `prime-intellect/intellect-4:free` |
+| Judge A | `google/gemma-4-26b-a4b-it:free` |
+| Judge B | `particle-ai/particle-1:free` |
+| Judge C | `recursive/flint-v1.1:free` |
+| Spare | `nvidia/nemotron-3-ultra-550b-a55b:free` |
 
-| Seats | Low-cost | Stronger |
-| --- | --- | --- |
-| Jon Snow and Daenerys | `anthropic/claude-haiku-5.5` 0.10 / 0.50 | `anthropic/claude-sonnet-5.6` 2.00 / 10.00 |
-| Tyrion and Grey Worm | `openai/gpt-6-luna` 0.10 / 0.50 | `openai/gpt-6.1-terra` 1.00 / 5.00 |
-| Judge A | `google/gemini-3.1-flash-lite` 0.25 / 1.50 | `google/gemini-3.5-flash` 1.50 / 9.00 |
-| Judge B | `qwen/qwen3.7-plus` 0.32 / 1.28 | `qwen/qwen4-max` 1.43 / 4.28 |
-| Judge C | `deepseek/deepseek-v4-flash-0731` 0.06 / 0.18 | `deepseek/deepseek-v4-pro-0813` 1.32 / 3.96 |
-| **Estimated cost of a trial** | **2 to 3 cents** | **14 to 24 cents** |
-
-Turn 5 runs both and Jonathan chooses after reading the protocols. Until then the low-cost line-up is the working assumption.
+The last one is only a spare because OpenRouter showed no uptime for it on 2026-12-29. All six were offered at a price of zero that day. Nobody has yet tested them for speed, quality or JSON. Free models can be withdrawn at any time. A replacement is made in the repository, never silently during a trial.
 
 **Each side gets the same pair of models**, so neither wins by having the stronger writer. Each judge gets a model from a different maker. The price is that when two judges disagree, the reader cannot tell whether the philosophy or the model caused it. The step 1 trial, where all judges share a model, is kept for comparison, and the site says this plainly.
 
-The cost estimates assume about 27,000 tokens in and 15,000 to 30,000 out, judged from the length of the case files. The first real trials replace them. Prices come from [a public price list](https://benchlm.ai/hosts/openrouter) read on 2026-12-28, not from OpenRouter itself. Confirm names and prices there before the first real trial in turn 3.
+### The daily allowance
 
-### Limits, from the outside in
+An account that never bought credit gets 50 free-model calls a day and 20 a minute. Extra accounts or keys do not add any. We assume that failed calls count too. A clean trial uses 7 calls. OpenRouter reports how many are left, so no database is needed.
 
-1. **Prepaid credit** on OpenRouter with automatic top-up off. Nothing can cost more than what was loaded. Proposed: $10.
-2. **A daily limit on the site's key**, enforced by OpenRouter, which refuses calls once [the limit is reached](https://openrouter.ai/docs/guides/best-practices/spend-controls.md). Proposed: $0.50 a day, about 15 to 30 low-cost trials but only 2 or 3 stronger ones. Even if strangers use all of it every day, $10 lasts 20 days.
-3. **A ceiling per trial** of $0.50. Before each call the app adds the most that call could cost to what is already spent, and does not start it if the sum is over the ceiling.
-4. **A maximum answer length** on every call, 4,000 tokens to start with. With it, the worst case for the stronger line-up is about 46 cents, with every call retried.
+- **The public button** works while at least 20 calls are left: 10 for that trial and 10 kept for the lecturer. That gives 4 or 5 public trials a day.
+- **The lecturer's passcode** works while at least 10 calls are left, so at least one more trial is possible after the public ones stop. It goes into the submission notes.
+- **Below that**, the page explains why and offers the recorded trials.
 
-When the daily limit is reached, the site explains that and offers the recorded trial. So that a stranger cannot use up the day before the lecturer arrives, a second key with its own $0.50 daily limit sits behind a passcode, which goes into the submission notes. The public start button needs no passcode. Both keys draw on the same prepaid credit, so Jonathan has to check the balance during the grading period.
+Two trials started in the same moment may both see the same number. If the calls run out midway, the trial is shown as incomplete.
 
-Keys live in the hosting settings and never in the repository or the browser. The live site's keys are set only for the live site, not for test copies of it.
+Our own testing uses the same 50 calls. Real trials in turns 3 and 5 are therefore spread over several days, and we do no testing while the site is being graded.
+
+Every call also has a maximum answer length, so that one long answer cannot use up the trial's time. Turn 3 sets it.
+
+### Alternatives considered
+
+- **Buying 10 credits** raises the limit to 1,000 calls a day. Ruled out because it costs money.
+- **Google AI Studio** has a separate free allowance, but it is not a router and would need a second integration. Kept in reserve.
+- **Groq's** free limit of 8,000 tokens a minute on its larger models looks too small for a judge's material.
+- **Mistral's** free plan includes no API use.
+- **Vercel AI Gateway** gives free credit each month but can require a payment method first.
+
+### What leaves our site
+
+Some free providers log prompts or use them for training. We send only the case material and the agents' own statements, never anything from a visitor. OpenRouter may need its setting that allows training by free models switched on to reach some of them.
+
+Keys live in the hosting settings and never in the repository or the browser. The live site's key is set only for the live site, not for test copies of it.
+
+### Not confirmed
+
+Turn 3 checks both of these: whether failed calls count toward the 50, and whether asking OpenRouter for the count uses a call. OpenRouter's documentation says that the count runs per UTC day.
+
+Sources, read on 2026-12-29: OpenRouter [limits](https://openrouter.ai/docs/limits.md), [pricing](https://openrouter.ai/pricing), [questions and answers](https://openrouter.ai/docs/faq), [free models](https://openrouter.ai/collections/free-models) and [provider logging](https://openrouter.ai/docs/guides/privacy/provider-logging.md); [Groq limits](https://console.groq.com/docs/rate-limits); [Mistral plans](https://docs.mistral.ai/deployment/ai-studio/tier); [Vercel AI Gateway questions](https://vercel.com/docs/ai-gateway/faq).
 
 ## 6. The website
 
 One page, top to bottom:
 
-1. The question, the charge sheet, and a start button that gives the expected time.
+1. The question, the charge sheet, and a start button with the expected time and the number of public trials left today.
 2. Seven seats that show waiting, speaking, done or failed.
 3. The arguments in two columns, defense beside prosecution.
 4. The three rulings side by side, equal in size and color, always in the order A, B, C. No tally, no majority, no summary.
-5. The budget as a table, and the two downloads.
+5. The budget as a table, with the calls used and the calls left today, and the two downloads.
 
 A recorded trial is always available, marked as recorded with its date, for visitors who do not want to wait. The visual style is not decided. Mockups come before that part is built.
 
@@ -150,7 +173,9 @@ Each check has a test that feeds it a deliberately broken case and confirms that
 | Full panel | A trial with six statements presented as finished | Tests, and every trial |
 | No combined verdict | A tally, majority or overall answer in the protocol or on the page | Tests |
 | Budget adds up | A missing retry, a total that differs from its rows, an unknown cost shown as zero | Tests, and every trial |
-| One trial, one bill | A double click, a refresh or a dropped connection starting a second paid trial | Tests |
+| One press, one trial | A double click, a refresh or a dropped connection starting a second trial | Tests |
+| No paid model | A model without `:free` in its name, or a reported cost above zero | Tests, and every trial |
+| Allowance kept | A public trial starting with fewer than 20 calls left, a passcode trial with fewer than 10, or a trial making an eleventh call | Tests, and every trial |
 | Case unchanged | An edit to the charge sheet, a profile, an output format or the evidence rules | Tests |
 | No secrets | A key committed to the repository | Every push |
 
@@ -178,8 +203,9 @@ These checks cannot judge what a statement means. For each recorded trial a pers
 | --- | --- | --- | --- |
 | Which approach from section 2? | A: one app on Vercel, no database | Turn 2 | Open |
 | When does the repository become public? | Once this design is approved | Turn 2 | Open |
-| How much credit, and what daily limit? | $10 loaded, $0.50 a day, plus the passcode reserve | Turn 3 | Open |
-| Which line-up in step 2? | Low-cost, unless the protocols show it is too weak | Turn 5 | Open |
+| May the project cost money? | No | Turn 2 | Decided by Jonathan on 2026-12-29: no |
+| How are the 50 free calls a day shared? | Public trials stop at 20 left; the rest is for the lecturer | Turn 4 | Open |
+| Which line-up in step 2? | The free line-up in section 5, adjusted after testing | Turn 5 | Open |
 
 ### Build order
 
@@ -187,9 +213,9 @@ Each turn ends with working checks, updated documents and an entry in section 9.
 
 1. **Framing and design.** These documents, approved.
 2. **The trial without real models.** Case files, the trial, all checks and both files, run from the command line with the stand-in. Costs nothing.
-3. **First real trial, one model.** Read the protocol by hand, fix prompts, time the candidate models, record a trial. Needs an OpenRouter key. The agents' cloud environment cannot reach openrouter.ai, and Jonathan declined to open it on 2026-12-29, so real trials run on Jonathan's computer or on the hosted site, and Jonathan checks model names and prices on OpenRouter.
+3. **First real trial, one model.** Try and time the six candidates, record a trial, read the protocol by hand and fix prompts, spread over several days. Needs an OpenRouter account without credit, and a key. The agents' cloud environment cannot reach openrouter.ai, and Jonathan declined to open it on 2026-12-29, so real trials run on Jonathan's computer or on the hosted site, and Jonathan checks on OpenRouter that the models are still offered for free.
 4. **The website, online.** Mockups first. Needs a Vercel account.
-5. **Several models.** Record a trial with each line-up and compare them with the one from turn 3.
+5. **Several models.** Record a trial with five different free models and compare it with the one from turn 3.
 6. **Ready to submit.** Go through the definition of done line by line, make sure the repository is public, and submit.
 
 ## 9. Turn history

@@ -38,13 +38,13 @@ export function checkRequest(
 ): string[] {
   const isAdvocate = advocates.some((a) => a.id === (seat as AdvocateId))
   const instructions: Piece[] = [
-    ...wording(seatLine(seat), fixed.rulesHeading, fixed.profileHeading, fixed.profileNote, fixed.formatHeading, fixed.jsonRules),
+    ...wording(seatLine(seat), fixed.rulesHeading, fixed.profileHeading, fixed.profileNote, fixed.formatHeading, fixed.killingRule, fixed.alternativesRule, fixed.jsonRules),
     { name: 'the evidence rules', text: c.evidenceRules },
     { name: "the seat's own profile", text: c.profiles[seat] },
     ...(isAdvocate
-      ? [...wording(fixed.advocateRole, fixed.advocateJson), { name: 'the advocate format', text: c.advocateFormat }]
+      ? [...wording(fixed.advocateRole, fixed.advocateDuty, fixed.advocateJson), { name: 'the advocate format', text: c.advocateFormat }]
       : [
-          ...wording(fixed.judgeRole, fixed.judgeJson, fixed.judgeLimits[seat as JudgeId]),
+          ...wording(fixed.judgeRole, fixed.judgeDuty, fixed.judgeJson, fixed.judgeLimits[seat as JudgeId]),
           { name: 'the judge format', text: c.judgeFormat },
         ]),
   ]

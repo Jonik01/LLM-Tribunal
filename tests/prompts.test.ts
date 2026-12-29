@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
-import { advocatePrompt, judgeMaterial, judgePrompt, withCorrection, type FourArguments } from '../src/tribunal/prompts.ts'
+import { advocatePrompt, fixed, judgeMaterial, judgePrompt, withCorrection, type FourArguments } from '../src/tribunal/prompts.ts'
 import { checkRequest } from '../src/tribunal/separation.ts'
-import { advocates, judges } from '../src/tribunal/line-up.ts'
+import { advocates, judges, type SeatId } from '../src/tribunal/line-up.ts'
 import { readJson, renderAdvocate, renderJudge } from '../src/tribunal/statements.ts'
 import { goodAdvocate, goodJudge } from './fixtures/answers.ts'
 import { fixtureCase as c } from './fixtures/case.ts'
@@ -47,6 +47,52 @@ describe('what a judge is told', () => {
     const material = judgeMaterial(c.chargeSheet, args)
     const places = args.map((argument) => material.indexOf(argument))
     expect(places).toEqual([...places].sort((a, b) => a - b))
+  })
+})
+
+describe('rules that the first real trial showed are needed', () => {
+  const toAdvocates = advocates.map((a) => advocatePrompt(c, a.id).instructions)
+  const toJudges = judges.map((j) => judgePrompt(c, j.id, args).instructions)
+
+  test('advocates are told to make every admission in their profile', () => {
+    for (const text of toAdvocates) expect(text).toMatch(/every admission listed under "Must admit"/)
+    for (const text of toJudges) expect(text).not.toContain('Must admit')
+  })
+
+  test('judges are told to deal with all five of their questions', () => {
+    for (const text of toJudges) {
+      expect(text).toMatch(/each of the five questions in your profile/)
+      expect(text).toMatch(/more than two reasons/)
+    }
+    for (const text of toAdvocates) expect(text).not.toContain('five questions')
+  })
+
+  test('everyone is told what a fact, a scene and a guess may be used for', () => {
+    for (const text of [...toAdvocates, ...toJudges]) {
+      expect(text).toMatch(/only for what that fact itself says/)
+      expect(text).toMatch(/as a scene, not under a fact number/)
+      expect(text).toMatch(/would do or would have done is a guess, wherever it stands/)
+      expect(text).toMatch(/only guesses you rely on, under the point they support/)
+    }
+  })
+
+  test('everyone is told, in a line of its own, to leave out what happens after the killing', () => {
+    for (const text of [...toAdvocates, ...toJudges]) {
+      expect(text).toMatch(/^Do not cite anything that happens after the killing, not even as a sign of motive\.$/m)
+    }
+  })
+
+  test('everyone is told to test an alternative with the four questions of the evidence rules', () => {
+    for (const text of [...toAdvocates, ...toJudges]) {
+      expect(text).toMatch(/propose or reject an alternative to killing.*could it work, was there time, who controlled Drogon and the armies, and what would failure cost/)
+    }
+  })
+
+  test('the wording is the same for all advocates, and the same for all judges', () => {
+    const plain = (text: string, seat: SeatId) =>
+      [seat, c.profiles[seat].trim(), ...Object.values(fixed.judgeLimits)].reduce((rest, own) => rest.replace(own, ''), text)
+    expect(new Set(advocates.map((a, i) => plain(toAdvocates[i]!, a.id))).size).toBe(1)
+    expect(new Set(judges.map((j, i) => plain(toJudges[i]!, j.id))).size).toBe(1)
   })
 })
 

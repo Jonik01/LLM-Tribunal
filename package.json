@@ -9,7 +9,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "trial": "tsx src/cli.ts"
+    "trial": "tsx src/cli.ts",
+    "try-models": "tsx src/try-models.ts"
   },
   "dependencies": {
     "zod": "4.6.7"

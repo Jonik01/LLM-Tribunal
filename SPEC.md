@@ -40,14 +40,14 @@ charge sheet ──┬─> Jon Snow     (defense)     ─┐
                                                                  protocol.md + budget.csv
 ```
 
-1. The visitor presses start. Before the trial starts, the app asks OpenRouter how many free calls are left today and whether all the chosen models are still offered. If the answer rules out a full trial, it does not start and the page says why, so no calls are wasted. No text from the visitor ever reaches a model, so the site cannot be used as a free chatbot or be talked into something else.
+1. The visitor presses start. Before the trial starts, the app asks OpenRouter how many free calls are left today and whether all the chosen models can still be called by this account at a price of zero. If the answer rules out a full trial, it does not start and the page says why, so no calls are wasted. No text from the visitor ever reaches a model, so the site cannot be used as a free chatbot or be talked into something else.
 2. The four advocates are called at the same time, in separate requests.
 3. Each statement is checked (section 7). A statement that fails gets one more attempt, with the list of what was wrong. A second failure ends the trial as incomplete. A trial makes at most 10 calls: 7, plus up to 3 retries with at most one per seat. Once a seat has failed for good, calls under way may finish, but no new one starts, so that no free calls are wasted. A call that fails because the day's calls are used up is not retried.
 4. Only when all four pass are the three judges called, at the same time and in separate requests. All see the arguments in the pack's order, without the names of the models that wrote them.
 5. Rulings are checked in the same way, and shown together once all three are in, so the first to arrive does not color how the others are read.
 6. The two files are offered for download.
 
-The whole trial has a deadline of 280 seconds, to stay inside the 300-second limit. A retry starts only if at least as much time is left as the first attempt took. Nobody has timed the free models yet, so turn 3 times every candidate before the website is built. If a trial cannot fit, we first try faster models, then one request per seat, with the server signing each statement so that a visitor cannot alter it on the way to the judges. An incomplete trial says which seat failed and why, and still produces both files. The protocol is marked INCOMPLETE at the top, and the budget shows what was used.
+The whole trial has a deadline of 280 seconds, to stay inside the 300-second limit. A retry starts only if at least as much time is left as the first attempt took. If a model is busy, the retry first waits as long as OpenRouter asks, up to 60 seconds. The first two real trials took 177 and 252 seconds, so with the model used there a slow retry does not fit. This has to be solved before the website is built. If a trial cannot fit, we first try faster models, then one request per seat, with the server signing each statement so that a visitor cannot alter it on the way to the judges. An incomplete trial says which seat failed and why, and still produces both files. The protocol is marked INCOMPLETE at the top, and the budget shows what was used.
 
 If the visitor closes the page, no further calls are started. Nothing is stored on the server.
 
@@ -70,9 +70,19 @@ Grey Worm's profile says that he arrested Jon after the killing, while the evide
 
 The code that prepares a judge's material accepts only the charge sheet and four arguments. It has no input through which another ruling could arrive. A second check looks at every request just before it is sent. It takes out everything the seat may see and the fixed wording of our prompts, and stops the trial if anything is missing or left over.
 
+### What every agent is told, besides the case
+
+The wording is ours, in `src/tribunal/prompts.ts`. It is the same for all four advocates, and the same for all three judges except for the one sentence about the limit in each profile. No seat is told what to conclude. The first real trial showed that these rules have to be said plainly:
+
+- Advocates state every admission listed under "Must admit" in their profile.
+- Judges deal with each of the five questions in their profile, with more than two reasons if needed.
+- A fact is cited only for what it says. What comes from the series is listed as a scene. A claim about what someone would do is a guess, and a guess must support the point it stands under.
+- Nothing that happens after the killing is cited, not even as a sign of motive.
+- Whoever proposes or rejects an alternative to killing asks the four questions of the evidence rules about it.
+
 ### What each agent returns
 
-Agents are asked in plain text to answer in JSON, a structured format. Our own checks validate the answer, and the app turns it into readable text. JSON inside a code block or with text around it is accepted. An answer with a part we did not ask for fails, because dropping that part would change what the agent said. We do not rely on OpenRouter to enforce the structure, because only three of the six candidate models state that they support that.
+Agents are asked in plain text to answer in JSON, a structured format. Our own checks validate the answer, and the app turns it into readable text. JSON inside a code block or with text around it is accepted, also when that text has braces of its own. There must be exactly one JSON object, and it must be complete. An answer that was cut off at the length limit has failed, even if it can be read. An answer with a part we did not ask for fails, because dropping that part would change what the agent said. We do not rely on OpenRouter to enforce the structure, because only three of the six candidate models state that they support that.
 
 - **Advocate:** position; three points; strongest point against, with the answer; doubt; closing.
 - **Judge:** verdict; main principle; two or more reasons; strongest objection, with the answer; doubt that would flip the verdict.
@@ -84,7 +94,7 @@ Each judge's profile sets a limit of its own, and the instructions repeat it: Ju
 ### The two files
 
 - **`protocol.md`**: case, date, model used in each seat, the charge sheet, the four arguments in full and the three rulings in full, given equal weight, with no summary after them.
-- **`budget.csv`**: we read "a budget of the tokens and cost of the run" as what the trial used, set against its limits. One row per model call, including failed attempts and retries, with seat, model, attempt, result, input tokens, output tokens, reasoning tokens and cost in US dollars. The last rows give the total tokens, the total cost, the calls this trial used out of its 10, and the free calls left today. Token counts and costs are the ones OpenRouter reports with [each response](https://openrouter.ai/docs/cookbook/administration/usage-accounting.md). The reported cost must be 0, and a trial ends if it is not. A count or cost that was not reported is written as `unknown`, never as zero, and then its total is `unknown` too.
+- **`budget.csv`**: we read "a budget of the tokens and cost of the run" as what the trial used, set against its limits. One row per model call, including failed attempts and retries, with seat, model, attempt, result, input tokens, output tokens, reasoning tokens, cost in US dollars and seconds. The last rows give the total tokens, the total cost, the seconds of the whole trial, the calls this trial used out of its 10, and the free calls left today. Token counts and costs are the ones OpenRouter reports with [each response](https://openrouter.ai/docs/cookbook/administration/usage-accounting.md). The seconds of the calls are not added up, because calls run at the same time. The reported cost must be 0, and a trial ends if it is not. A count or cost that was not reported is written as `unknown`, never as zero, and then its total is `unknown` too.
 
 A trial with stand-in models says in both files that its text does not come from real models and is not evidence. It is written to `runs/stand-in/`, which is not kept in the repository.
 
@@ -98,7 +108,9 @@ The owner decided on 2026-12-29 that the project uses free plans and free models
 
 ### Step 1: one model in every seat
 
-The first candidate is `z-ai/glm-5.3:free`. Turn 3 tries one statement from each of the six candidates below, which costs six calls, before choosing.
+The first real trial uses `nvidia/nemotron-3.5-super-vl:free`. The planned first candidate, `z-ai/glm-5.3:free`, was too busy to answer in the test. Of the three models that answered, this one leaves room for two rounds and a retry, and it followed the rules better than the fastest one. The choice rested on one answer from each model. That trial, on 2026-12-29, was complete: seven calls, 177 seconds, cost 0. A first reading by an AI agent found clear problems in what the agents wrote, listed in `runs/real/2026-12-29T20-23-46-117Z/reading.md`. A second trial with new prompts was also complete, in 252 seconds. Its reading, in `runs/real/2026-12-29T20-32-46-385Z/reading.md`, finds some problems gone, some left and some new. 
+
+**Proposed for the website: `particle-ai/particle-1:free` with reasoning switched off (effort `none`).** It answered in 19 seconds, made every admission its profile requires, and cited nothing after the killing. The two trials with `nemotron-3.5-super-vl` took up to 252 seconds, which leaves no room for a retry. The evidence is thin: one answer with this setting and one with more reasoning, both as an advocate. It has never been a judge and has never been used in a whole trial. It needs one complete trial, read by hand, before the website relies on it. In turn 3 the six candidates below and two more spares were called once each, and seven of these eight once more with the final prompts.
 
 ### Step 2: several models
 
@@ -111,13 +123,13 @@ The first candidate is `z-ai/glm-5.3:free`. Turn 3 tries one statement from each
 | Judge C | `recursive/flint-v1.1:free` |
 | Spare | `nvidia/nemotron-3-ultra-550b-a55b:free` |
 
-The last one is only a spare because OpenRouter showed no uptime for it on 2026-12-29. All six were offered at a price of zero that day. Nobody has yet tested them for speed, quality or JSON. Free models can be withdrawn at any time. A replacement is made in the repository, never silently during a trial.
+The last one is only a spare because it was hardly up on 2026-12-29. Two more spares were added for that reason: `google/gemma-4-31b-it:free` and `nvidia/nemotron-3.5-super-vl:free`. All eight were offered at a price of zero that day. On 2026-12-29, `particle-1` and the two NVIDIA models answered on both tries with acceptable statements. `flint-v1.1` was tried once and took more than 140 seconds. The providers of the other four refused both tries as too busy. So only three models from two makers can be used at the moment, and the line-up stays open. Free models can be withdrawn at any time. A replacement is made in the repository, never silently during a trial.
 
 **Each side gets the same pair of models**, so neither wins by having the stronger writer. Each judge gets a model from a different maker. The price is that when two judges disagree, the reader cannot tell whether the philosophy or the model caused it. The step 1 trial, where all judges share a model, is kept for comparison, and the site says this plainly.
 
 ### The daily allowance
 
-An account that never bought credit gets 50 free-model calls a day and 20 a minute. Extra accounts or keys do not add any. We assume that failed calls count too. A clean trial uses 7 calls. OpenRouter reports how many are left, so no database is needed.
+An account that never bought credit gets 50 free-model calls a day and 20 a minute. Extra accounts or keys do not add any. A call that a provider refuses at once seems not to count, but one that we stop for taking too long seems to. A clean trial uses 7 calls. OpenRouter reports how many are left, so no database is needed. That number can lag by some minutes, so it may be too high right after a trial.
 
 To start with, there is one rule: anyone can start a trial while at least 10 free calls are left that day, which is the most one trial can use. That gives 5 or 6 trials a day. Below that, the page says when the count resets and offers the recorded trials.
 
@@ -129,7 +141,7 @@ Two trials started in the same moment may both see the same number. If the calls
 
 Our own testing uses the same 50 calls. Real trials in turns 3 and 5 are therefore spread over several days, and we do no testing while the site is being graded.
 
-Every call also has a maximum answer length, so that one long answer cannot use up the trial's time. Turn 3 sets it.
+Every call also has a maximum answer length, so that one long answer cannot use up the trial's time. It starts at 10,000 tokens, because a model's reasoning counts too, and some of these models reason as much as they are allowed unless told otherwise. We ask for little reasoning where a model offers that choice. Turn 3 settles both.
 
 ### Alternatives considered
 
@@ -147,7 +159,7 @@ Keys live in the hosting settings and never in the repository or the browser. Th
 
 ### Not confirmed
 
-Turn 3 checks both of these: whether failed calls count toward the 50, and whether asking OpenRouter for the count uses a call. OpenRouter's documentation says that the count runs per UTC day.
+The candidate test of 2026-12-29 showed that asking for the count uses no call, and that no privacy setting blocks a candidate. Which failed calls count is concluded from the total, not reported by OpenRouter. Its documentation says that the count runs per UTC day.
 
 Sources, read on 2026-12-29: OpenRouter [limits](https://openrouter.ai/docs/limits.md), [pricing](https://openrouter.ai/pricing), [questions and answers](https://openrouter.ai/docs/faq), [free models](https://openrouter.ai/collections/free-models) and [provider logging](https://openrouter.ai/docs/guides/privacy/provider-logging.md); [Groq limits](https://console.groq.com/docs/rate-limits); [Mistral plans](https://docs.mistral.ai/deployment/ai-studio/tier); [Vercel AI Gateway questions](https://vercel.com/docs/ai-gateway/faq).
 
@@ -176,14 +188,14 @@ Each check has a test that feeds it a deliberately broken case and confirms that
 | Facts exist | A point without an agreed fact, or citing one that does not exist, such as F9. A guess with no supporting facts listed | Every trial |
 | Full panel | A trial with six statements presented as finished | Tests, and every trial |
 | No combined verdict | A tally, majority or overall answer in the protocol or on the page | Tests |
-| Budget adds up | A missing retry, a total that differs from its rows, an unknown cost shown as zero | Tests, and every trial |
+| Budget adds up | A missing retry, a total that differs from its rows, an unknown cost shown as zero, a wrong time | Tests, and every trial |
 | One press, one trial | A double click, a refresh or a dropped connection starting a second trial | Tests |
 | No paid model | A model without `:free` in its name, or a reported cost above zero | Tests, and every trial |
 | Allowance kept | A trial starting with fewer free calls left than the setting in section 5 requires (10 to start with), or making more than its maximum of 10 calls | Tests, and every trial |
 | Case unchanged | An edit to the charge sheet, a profile, an output format or the evidence rules | Tests |
 | No secrets | An OpenRouter key or a `.env` file committed to the repository | Tests, on every push |
 
-Tests use a stand-in for the models, so they are free and give the same result each time. GitHub runs them on every push, and a change goes into `main` only when they pass and the owner approves the merge. The repository is public, so GitHub can enforce this, but the rule is not set up yet. Until it is, it rests on our discipline.
+Tests use a stand-in for the models, so they are free and give the same result each time. GitHub runs them on every push, and a change goes into `main` only when they pass and the owner approves the merge. GitHub enforces the checks since 2026-12-29: `main` changes only through a pull request on which they pass, and it cannot be deleted or force-pushed. The owner's approval is still a matter of discipline, because GitHub does not require a review.
 
 These checks cannot judge what a statement means. For each recorded trial a person reads the protocol for these nine things and writes down what they found:
 
@@ -208,7 +220,19 @@ These checks cannot judge what a statement means. For each recorded trial a pers
 | Which approach from section 2? | A: one app on Vercel, no database | Turn 2 | Approved by the owner on 2026-12-29 |
 | When does the repository become public? | Once this design is approved | Turn 2 | Approved on 2026-12-29. The repository has been public since that day |
 | May the project cost money? | No | Turn 2 | Decided by the owner on 2026-12-29: no |
-| Which line-up in step 2? | The free line-up in section 5, adjusted after testing | Turn 5 | Open |
+| Which line-up in step 2? | The free line-up in section 5, adjusted after testing. If the busy models stay busy: the three that answer, with the same pair on each side | Turn 5 | Open |
+| Which model does the website use until turn 5? | `particle-ai/particle-1:free` without reasoning, after one complete trial with it | Turn 4 | Open |
+
+### Problems left for later
+
+| Problem seen in turn 3 | What we could do | When |
+| --- | --- | --- |
+| Judges copy the advocates' sentences as their own | Tell judges to use their own words, and check a ruling for long runs of words that also stand in an argument | Before the trial in turn 4 |
+| A judge's doubt would not flip its verdict | Ask for the doubt as "if this were so, my verdict would be the other one, because". Only a person can check that it makes sense | Before the trial in turn 4 |
+| Facts cited for what they do not say | Show each cited fact in full next to the claim on the page, so that the reader can compare them | Turn 4 |
+| A trial can come close to its 280 seconds | Use less reasoning, as proposed in section 5. If that is not enough, one request for each seat, as in section 3 | Turn 4 |
+| The count of free calls lags by some minutes | Say on the page that the number of trials left is approximate. A trial that runs out of calls is already shown as incomplete | Turn 4 |
+| Four of the candidates were too busy on both tries | Try them on other days, or use fewer models. The assignment asks for several, not for five | Turn 5 |
 
 ### Build order
 
@@ -250,3 +274,24 @@ Each turn ends with working checks, updated documents and an entry in section 9.
   - The first comparison of the case files raised a false alarm over a title that appears twice in the pack.
   - One test was wrong while the code was right: it counted an earlier judge as an advocate.
   - `main` is not protected yet, so GitHub does not stop a merge when the checks fail.
+
+### Turn 3: the first real trial, one model (2026-12-29)
+
+**Waiting for the owner's approval.**
+
+- **Specified:** a short test of free models, then a recorded trial with one model in all seven seats, timed, at a cost of zero. The task plan, `docs/plans/turn-3.md`, was committed before any code.
+- **Built:** a client for OpenRouter, the option `--real`, a command that tries the candidate models, stopping a trial from outside, waiting before a retry, the seconds of each call in the budget file, and five new rules in the prompts.
+- **Verified:**
+  - All 284 tests passed. 23 checks and rules were switched off in turn, and tests failed each time.
+  - Eight free models were called once and seven of them again. Three answered both times.
+  - Two real trials were run with `nvidia/nemotron-3.5-super-vl:free`. Both were complete: seven calls, no retry, cost 0. They took 177 and 252 seconds.
+  - An AI agent read both protocols by hand and listed the problems next to them.
+  - Not checked: the owner has not confirmed the readings, and two scenes are open questions for the owner. The model proposed for the website has not been used in a trial. "One press, one trial" is for turn 4.
+- **Learned and changed:**
+  - The automatic checks passed every statement in both trials, and the readings still found many problems. The checks see the form and not the sense.
+  - The first trial had missing admissions, a cited event after the killing, and judges who skipped their own questions. After new prompt rules these were mostly gone in the second trial. New problems appeared, such as a judge whose doubt points the wrong way. One trial against one does not show what caused either.
+  - The planned first model, `z-ai/glm-5.3:free`, was too busy to answer, so another was used.
+  - Reasoning takes most of the time. With little or none, the three models that answered took 5 to 19 seconds.
+  - A review found two faults in the client before the first real call: part of the key could have shown in an error text, and a used-up day could have been taken for a busy moment.
+  - The count of free calls lags by some minutes. The first note about it had to be corrected.
+  - The first reading was wrong in one point about the word "unarmed" and was corrected.

@@ -2,7 +2,7 @@
 
 A college assignment. Seven AI agents hold a trial on one question: was Jon Snow justified in killing Daenerys Targaryen? Four argue, three judge, and the reader decides.
 
-**Status:** design approved on 2026-12-29. Turn 2 in `PLAN.md`, the trial with stand-in models, was approved on 2026-12-29. Turn 3, the first real trial, is next. There is no website yet, and no real model has been called.
+**Status:** design approved on 2026-12-29. Turn 2 in `PLAN.md`, the trial with stand-in models, was approved on 2026-12-29. Turn 3, the first real trial, is built and waits for the owner's approval. Two real trials with one model have been run, both complete. The next model is proposed in `SPEC.md` section 5 and is not approved yet. There is no website yet.
 
 ## Read first
 
@@ -33,7 +33,8 @@ A college assignment. Seven AI agents hold a trial on one question: was Jon Snow
 - Show the reasoning behind design and implementation choices. Before relying on a tool, check that the owner knows what it is and how it is used, and explain it if not.
 - Spend nothing. Use free plans and models whose OpenRouter name ends in `:free`. Never add credit or a payment card.
 - Do not name people in documents or commit messages. Write 'the owner' where a person must be mentioned.
-- Never commit keys or passwords.
+- Never commit keys or passwords. Never open or print `.env`. Only a command with `--real` reads it.
+- `--real` uses up free calls. Run it only as the turn's plan says.
 - Say "passed" only for a check that was run in this session.
 - A model that fails is reported as failed. Never swap in another model or invent a statement to finish a trial.
 
@@ -48,5 +49,6 @@ A college assignment. Seven AI agents hold a trial on one question: was Jon Snow
 - `npm install`: install the packages.
 - `npm test`: run all checks. Free, no network.
 - `npm run typecheck`: check the types.
-- `npm run trial`: run a trial with stand-in models and write both files to `runs/stand-in/`. Add `-- --case <folder> --out <folder>` to change the folders.
+- `npm run try-models`: list the candidate models. With `-- --real` it calls each one once and writes the results to `runs/model-tests/`.
+- `npm run trial`: run a trial with stand-in models and write both files to `runs/stand-in/`. Add `-- --case <folder> --out <folder>` to change the folders. With `-- --real --model <name>` it calls a real free model, uses 7 to 10 free calls, and writes to `runs/real/`.
 - `python scripts/extract_case.py <Word file> --compare`: compare `case/` with the case pack. Without `--compare` it also writes `case/` again.

@@ -1,3 +1,4 @@
+import { pause, untilAborted, within } from '../time.ts'
 import { ModelCallError, type ModelClient, type TokenCounts } from '../models/client.ts'
 import type { TribunalCase } from './case-files.ts'
 import { checkAdvocate, checkFullPanel, checkJudge, type Checked } from './checks.ts'
@@ -15,6 +16,8 @@ export interface CallRecord {
   problems: string[]
   tokens?: TokenCounts
   cost?: number
+  /** From sending the request to the answer, or to giving up. */
+  seconds: number
 }
 
 export interface TrialRecord {
@@ -32,6 +35,8 @@ export interface TrialRecord {
   /** Free calls left today, after the trial. Missing when it could not be asked. */
   callsLeft?: number
   maxCalls: number
+  /** The whole trial. Less than the calls added up, because calls run at the same time. */
+  seconds: number
 }
 
 export type TrialResult = TrialRecord | { outcome: 'not started'; reason: string }
@@ -41,29 +46,12 @@ interface TrialOptions {
   lineUp: LineUp
   client: ModelClient
   settings?: Partial<Settings>
+  /** Stops the trial, for example when the visitor closes the page. */
+  signal?: AbortSignal
 }
 
-/** Gives up waiting when the signal fires, even if the work itself ignores the signal. */
-function untilAborted<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const giveUp = () => reject(signal.reason)
-    if (signal.aborted) giveUp()
-    else signal.addEventListener('abort', giveUp, { once: true })
-    // Always listen to the work, so that a failure after giving up is not left unhandled.
-    work.then(resolve, reject).finally(() => signal.removeEventListener('abort', giveUp))
-  })
-}
-
-/** Runs work with a time limit of its own. */
-async function within<T>(ms: number, message: string, work: (signal: AbortSignal) => Promise<T>): Promise<T> {
-  const limit = new AbortController()
-  const timer = setTimeout(() => limit.abort(new Error(message)), ms)
-  try {
-    return await work(limit.signal)
-  } finally {
-    clearTimeout(timer)
-  }
-}
+/** Rounded to a tenth. */
+const secondsSince = (start: number) => Math.round((Date.now() - start) / 100) / 10
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
@@ -89,7 +77,7 @@ export async function runTrial(options: TrialOptions): Promise<TrialResult> {
   const startedAt = new Date()
   const record: TrialRecord = {
     outcome: 'incomplete', source: client.source, startedAt, lineUp, chargeSheet: c.chargeSheet,
-    arguments: {}, rulings: {}, failures: [], calls: [], maxCalls: settings.maxCallsPerTrial,
+    arguments: {}, rulings: {}, failures: [], calls: [], maxCalls: settings.maxCallsPerTrial, seconds: 0,
   }
   const late = `The deadline of ${settings.deadlineMs / 1000} seconds passed.`
 
@@ -100,15 +88,25 @@ export async function runTrial(options: TrialOptions): Promise<TrialResult> {
     if (reason) return reason
     await hearEveryone(c, client, settings, record, signal)
     return undefined
-  })
+  }, options.signal)
   if (refusal) return { outcome: 'not started', reason: refusal }
+
+  record.seconds = secondsSince(startedAt.getTime())
 
   const missing = checkFullPanel({ ...record, outcome: 'complete' })
   if (missing.length === 0 && record.failures.length === 0) record.outcome = 'complete'
 
-  const left = await within(5_000, 'No answer in time.', (signal) => untilAborted(client.freeCallsLeft(signal), signal)).catch(() => undefined)
+  const left = await within(5_000, 'No answer in time.', (signal) => untilAborted(client.freeCallsLeft(signal), signal), options.signal).catch(() => undefined)
   if (left) record.callsLeft = left.callsLeft
   return record
+}
+
+const isPaid = (call: CallRecord) => call.cost !== undefined && call.cost !== 0
+
+function paidProblem(call: CallRecord): string {
+  const problem = `The model reported a cost of ${call.cost} dollars. Only free calls are allowed.`
+  call.problems = [problem]
+  return problem
 }
 
 async function hearEveryone(c: TribunalCase, client: ModelClient, settings: Settings, record: TrialRecord, signal: AbortSignal): Promise<void> {
@@ -123,11 +121,11 @@ async function hearEveryone(c: TribunalCase, client: ModelClient, settings: Sett
   }
 
   /** Why the seat may not be asked again, if there is a reason. */
-  function reasonNotToRetry(firstTookMs: number): string | undefined {
+  function reasonNotToRetry(neededMs: number): string | undefined {
     if (signal.aborted) return messageOf(signal.reason)
     if (ended) return 'It was not asked again, because the trial had already ended.'
     if (retries >= settings.maxRetriesPerTrial) return 'It was not asked again, because the retries of this trial were used up.'
-    if (endsAt - Date.now() < firstTookMs) return 'It was not asked again, because too little time was left.'
+    if (endsAt - Date.now() < neededMs) return 'It was not asked again, because too little time was left.'
     return undefined
   }
 
@@ -141,19 +139,19 @@ async function hearEveryone(c: TribunalCase, client: ModelClient, settings: Sett
       const leaks = checkRequest(request, c, seat, args, own)
       if (leaks.length > 0) return fail(`A fault in this app: the request was stopped before it was sent. ${leaks.join(' ')}`, seat)
 
-      const call: CallRecord = { seat, model: record.lineUp[seat], attempt, result: 'failed', problems: [] }
+      const call: CallRecord = { seat, model: record.lineUp[seat], attempt, result: 'failed', problems: [], seconds: 0 }
       record.calls.push(call)
       const askedAt = Date.now()
       let canRetry = true
+      let waitMs = 0
       try {
         const reply = await untilAborted(
           client.call({ model: call.model, ...request, maxAnswerTokens: settings.maxAnswerTokens, signal }), signal)
         if (reply.tokens) call.tokens = reply.tokens
         if (reply.cost !== undefined) call.cost = reply.cost
-        if (reply.cost !== undefined && reply.cost !== 0) {
+        if (isPaid(call)) {
           call.result = 'rejected'
-          call.problems = [`The model reported a cost of ${reply.cost} dollars. Only free calls are allowed.`]
-          return fail(call.problems[0]!, seat)
+          return fail(paidProblem(call), seat)
         }
         const checked = check(reply.text)
         if (checked.ok) {
@@ -165,14 +163,29 @@ async function hearEveryone(c: TribunalCase, client: ModelClient, settings: Sett
         own = { answer: reply.text, problems: checked.problems }
       } catch (error) {
         call.problems = [messageOf(error)]
-        canRetry = !(error instanceof ModelCallError) || error.canRetry
+        if (error instanceof ModelCallError) {
+          const { details } = error
+          canRetry = details.canRetry ?? true
+          waitMs = details.waitMs ?? 0
+          if (details.tokens) call.tokens = details.tokens
+          if (details.cost !== undefined) call.cost = details.cost
+          if (isPaid(call)) return fail(paidProblem(call), seat)
+        }
+      } finally {
+        call.seconds = secondsSince(askedAt)
       }
 
       const why = call.problems.join(' ')
       if (attempt === 2 || !canRetry) return fail(why, seat)
-      const noRetry = reasonNotToRetry(Date.now() - askedAt)
+      const noRetry = reasonNotToRetry(Date.now() - askedAt + waitMs)
       if (noRetry) return fail(noRetry === why ? why : `${why} ${noRetry}`, seat)
       retries += 1
+      if (waitMs > 0) {
+        await pause(waitMs, signal).catch(() => undefined)
+        // The trial may have ended while this seat was waiting.
+        const noLonger = reasonNotToRetry(0)
+        if (signal.aborted || ended) return fail(`${why} ${noLonger ?? ''}`.trim(), seat)
+      }
     }
     return undefined
   }

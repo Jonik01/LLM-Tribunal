@@ -8,8 +8,15 @@ describe('reading JSON from an answer', () => {
     ['in a code fence', '```json\n{"a":1}\n```'],
     ['with text around it', 'Here is my answer:\n{"a":1}\nI hope this helps.'],
     ['in a code fence with text around it', 'Sure.\n```\n{"a":1}\n```\nDone.'],
+    ['after braces in the text', 'I will use {three} points, and {none of} my own: {"a":1}'],
+    ['before braces in the text', '{"a":1} That is my {final} answer.'],
   ])('reads it %s', (_, text) => {
     expect(readJson(text)).toEqual({ ok: true, value: { a: 1 } })
+  })
+
+  test('leaves braces and quotes inside a text alone', () => {
+    const value = { a: 'He said "burn {them} all" and left }' }
+    expect(readJson(`Here: ${JSON.stringify(value)}`)).toEqual({ ok: true, value })
   })
 
   test.each([
@@ -17,7 +24,10 @@ describe('reading JSON from an answer', () => {
     ['an answer of spaces', ' \n ', 'empty'],
     ['a refusal in prose', 'I am sorry, but I cannot argue about a killing.', 'no JSON'],
     ['JSON cut off halfway', '{"position": "He was ri', 'JSON'],
-    ['two objects', '{"a":1}\n{"a":2}', 'JSON'],
+    ['two objects', '{"a":1}\n{"a":2}', 'more than one'],
+    ['an object that never closes, with a complete one inside', '{"b": 2, "points": [{"a":1}', 'JSON'],
+    ['only braces in prose', 'I will use {three} points.', 'JSON'],
+    ['a trailing comma', '{"a":1,}', 'JSON'],
   ])('fails on %s', (_, text, reason) => {
     expect(readJson(text)).toEqual({ ok: false, problem: expect.stringContaining(reason) })
   })

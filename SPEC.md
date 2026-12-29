@@ -183,7 +183,7 @@ Each check has a test that feeds it a deliberately broken case and confirms that
 | Case unchanged | An edit to the charge sheet, a profile, an output format or the evidence rules | Tests |
 | No secrets | An OpenRouter key or a `.env` file committed to the repository | Tests, on every push |
 
-Tests use a stand-in for the models, so they are free and give the same result each time. GitHub runs them on every push, and a change goes into `main` only when they pass and the owner approves the merge. The repository is public, so GitHub can enforce this, but the rule is not set up yet. Until it is, it rests on our discipline.
+Tests use a stand-in for the models, so they are free and give the same result each time. GitHub runs them on every push, and a change goes into `main` only when they pass and the owner approves the merge. GitHub enforces the checks since 2026-12-29: `main` changes only through a pull request on which they pass, and it cannot be deleted or force-pushed. The owner's approval is still a matter of discipline, because GitHub does not require a review.
 
 These checks cannot judge what a statement means. For each recorded trial a person reads the protocol for these nine things and writes down what they found:
 

@@ -1,0 +1,15 @@
+# Keys
+.env
+.env.*
+
+# Packages and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Stand-in trials are not evidence
+runs/stand-in/
+
+# The case pack stays outside the repository
+*.docx

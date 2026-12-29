@@ -16,7 +16,7 @@ visitor's browser ──> our app on Vercel ──> OpenRouter ──> the AI mo
 
 | Choice | Why | What we give up |
 | --- | --- | --- |
-| **Free plans and free models only** | Jonathan decided this. The account holds no money, so nothing can be charged | More than 4 or 5 public trials a day, and models we can rely on staying available |
+| **Free plans and free models only** | Jonathan decided this. The account holds no money, so nothing can be charged | More than 5 or 6 trials a day, and models we can rely on staying available |
 | **Vercel** hosts the site | It is separate from Jonathan's other project. On Netlify, both projects could draw on the same free credits, and running out takes every site offline | A trial must finish within 5 minutes. Less help from class, where Netlify is the suggested tool |
 | **No database** | The assignment asks for a live trial and two files. Neither needs one, and there is nothing to secure or keep awake | No saved trials, and no reliable limit per visitor |
 | **Build the trial before the website** | The rules that matter, such as keeping judges apart, can be tested for free without a page | Nothing to look at until turn 4 |
@@ -50,7 +50,7 @@ Each turn is one pull request that you approve. Before a turn starts, its detail
 
 ### Turn 4: the website, online
 - **Result:** the public page. You see mockups and choose a direction before it is built.
-- **Checked by:** a full live trial on the public address, started without an account; the page when the day's calls run low; a double click, a refresh and a dropped connection, none of which may start a second trial; the lecturer's passcode, right and wrong; and a phone-sized screen.
+- **Checked by:** a full live trial on the public address, started without an account; the page when fewer than 10 free calls are left that day; a double click, a refresh and a dropped connection, none of which may start a second trial; and a phone-sized screen.
 
 ### Turn 5: several models
 - **Result:** a recorded trial with five different free models, compared with turn 3.
@@ -68,7 +68,7 @@ If time runs short, the website's extras go first, and never turn 5, because the
 | --- | --- |
 | After approving | Make the GitHub repository public, so GitHub can enforce the checks on `main` |
 | Before turn 3 | An OpenRouter account with no credit and no payment card, and one key |
-| Before turn 4 | A Vercel account on the free plan, signed in with GitHub, and a passcode you choose for the lecturer |
+| Before turn 4 | A Vercel account on the free plan, signed in with GitHub |
 
 You get exact steps when each one is due. Keys go only into the ignored file on your computer and into Vercel's settings, never into the chat or the repository.
 
@@ -76,15 +76,15 @@ You get exact steps when each one is due. Keys go only into the ignored file on 
 
 Nothing, and it cannot start costing anything by accident: the OpenRouter account has no credit and no payment card, and a check refuses any model that is not free.
 
-What we have instead of a money budget is 50 free model calls a day. A clean trial uses 7. The public button allows 4 or 5 trials a day and then stops, so that at least one more is kept for the lecturer.
+What we have instead of a money budget is 50 free model calls a day. A clean trial uses 7. Anyone can start a trial while at least 10 calls are left, which is the most one trial can use. That gives 5 or 6 trials a day.
 
 ## What could go wrong
 
 - **A trial is too slow.** Measured in turn 3, before the page depends on it. If a trial does not fit in 280 seconds, we split it into several requests.
 - **A free model refuses the topic, fails or disappears.** The trial is marked incomplete and says which seat failed. We replace the model in the repository, never silently during a trial. We record good trials early, so there is always one to show.
-- **The day's calls are used up.** The page offers recorded trials, and some calls are kept back for the lecturer.
+- **The day's calls are used up.** The page says when the count resets and offers recorded trials. We expect few visitors, so we accept that on a busy day the lecturer may find only recorded trials.
 - **Free models write worse than paid ones.** We say which model wrote what, and judge the quality in turn 3.
 
 ## What approving means
 
-You agree to the design in `SPEC.md`, Vercel without a database, free models only, the sharing of the daily calls, a public repository and this order of work. The models for the live site are settled in turn 5. Anything here can be changed: say what, and the plan is updated first.
+You agree to the design in `SPEC.md`, Vercel without a database, free models only, one daily limit on trials that is the same for everyone, a public repository and this order of work. The models for the live site are settled in turn 5. Anything here can be changed: say what, and the plan is updated first.

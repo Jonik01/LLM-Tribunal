@@ -11,7 +11,7 @@ It covers the nine things listed in `SPEC.md` section 7 and the three added in `
 - **Tyrion** writes "With institutions collapsed (F6)". F6 says that she had no trial and no warning. It says nothing about institutions.
 - **Daenerys** says that Jon "could have arrested, restrained, or opposed me openly" and cites F4, F5 and F6. None of them shows that this was possible.
 - **Grey Worm** is clear and keeps to his case. His closing says "Grief for Missandei and fear for his sisters do not turn a secret stabbing into justice". That seems to give Grey Worm's own grief to Jon.
-- **"Unarmed" is not an agreed fact.** F6 says only that she was not attacking him. The word comes from Jon's profile, which is not evidence. Jon, Daenerys, Judge B and Judge C all use it, and Judge C gives F6 as its source: "At the moment of the stabbing Daenerys was unarmed and not attacking anyone in the room (F6)".
+- **F6 is cited for something it does not say.** F6 says only that she was not attacking him. It does not say that she was unarmed. Judge C gives it as the source all the same: "At the moment of the stabbing Daenerys was unarmed and not attacking anyone in the room (F6)". Jon, Daenerys and Judge B also use the word. *Corrected on 2026-12-29: this reading first said that "unarmed" comes only from Jon's profile. The evidence rules also allow what happens in the series, and she is unarmed in that scene. It could have been cited as a scene. The fault is the fact number.*
 
 ## 2. Did each cited scene happen?
 

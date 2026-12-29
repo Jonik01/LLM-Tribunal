@@ -155,6 +155,7 @@ The block that keeps tests away from the internet has a test, but was not switch
 ## Decisions made while building, and what failed
 
 - **A review found that part of the key could leak.** Error texts were shortened to 300 characters before the key was hidden in them, so a cut through the key left its first part visible. The key is now hidden first.
+- **The same review found that a used-up day could be taken for a busy moment.** Waiting times were read only from the response's headers. An error may repeat them in its own body, at `metadata.headers`. OpenRouter's documentation does not describe that, so it is not confirmed, but both places are now read and the longer wait counts.
 - **`src/environment.ts` was added.** It lets Node read `.env`, and only when `--real` is given. A stand-in trial never opens that file.
 - **`src/time.ts` was added.** The trial and the candidate test share its time limits.
 - **An answer that contains the key is thrown away.** No prompt contains the key, so this should never happen.

@@ -27,18 +27,33 @@ function readUsage(body: Json): { tokens: TokenCounts; cost?: number } {
   }
 }
 
-/** The time to wait that the server asks for, if it gives one. */
-function askedWaitMs(headers: Headers): number | undefined {
+/** The rate-limit headers that an error repeats in its own body. */
+function headersInError(error: Json): Headers {
+  const headers = new Headers()
+  for (const [name, value] of Object.entries(asObject(asObject(error['metadata'])['headers']))) {
+    // Only these two are needed, and an unusual name or value must not cause an error of its own.
+    if (/^(?:retry-after|x-ratelimit-reset)$/i.test(name) && Number.isFinite(Number(value))) headers.set(name, String(Number(value)))
+  }
+  return headers
+}
+
+function waitIn(headers: Headers): number | undefined {
   const seconds = Number(headers.get('Retry-After') ?? Number.NaN)
   if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000)
   const resetsAt = Number(headers.get('X-RateLimit-Reset') ?? Number.NaN)
   return Number.isFinite(resetsAt) ? Math.max(0, resetsAt - Date.now()) : undefined
 }
 
+/** The time to wait that the server asks for, in the response or in the error. The longer one counts. */
+function askedWaitMs(headers: Headers, error: Json): number | undefined {
+  const waits = [waitIn(headers), waitIn(headersInError(error))].filter((wait) => wait !== undefined)
+  return waits.length > 0 ? Math.max(...waits) : undefined
+}
+
 /** Whether asking again could help, by the kind of error. */
-function retryAdvice(code: number, headers: Headers): { canRetry: boolean; waitMs?: number } {
+function retryAdvice(code: number, headers: Headers, error: Json): { canRetry: boolean; waitMs?: number } {
   if (code !== 408 && code !== 429 && code < 500) return { canRetry: false }
-  const waitMs = askedWaitMs(headers) ?? (code === 429 ? busyWaitMs : faultWaitMs)
+  const waitMs = askedWaitMs(headers, error) ?? (code === 429 ? busyWaitMs : faultWaitMs)
   // A long wait means that the free calls of the day are used up.
   return waitMs > longestWaitMs ? { canRetry: false } : { canRetry: true, waitMs }
 }
@@ -74,7 +89,7 @@ export class OpenRouter implements ModelClient {
     // An error can come inside a successful response, next to part of an answer. That part is never used.
     for (const error of [body['error'], choice['error']].filter(Boolean).map(asObject)) {
       const code = asNumber(error['code']) ?? 500
-      throw this.#failure(`The model failed (${code}): ${this.#describe(error)}`, { ...usage, ...retryAdvice(code, headers) })
+      throw this.#failure(`The model failed (${code}): ${this.#describe(error)}`, { ...usage, ...retryAdvice(code, headers, error) })
     }
     const text = asObject(choice['message'])['content']
     const finish = choice['finish_reason']
@@ -139,7 +154,7 @@ export class OpenRouter implements ModelClient {
     }
     const body = asObject(parsed)
     if (!response.ok) {
-      throw this.#failure(`OpenRouter answered ${response.status}: ${this.#describe(asObject(body['error']))}`, retryAdvice(response.status, response.headers))
+      throw this.#failure(`OpenRouter answered ${response.status}: ${this.#describe(asObject(body['error']))}`, retryAdvice(response.status, response.headers, asObject(body['error'])))
     }
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) throw this.#failure('OpenRouter sent something that could not be read.', { waitMs: faultWaitMs })
     return { body, headers: response.headers }

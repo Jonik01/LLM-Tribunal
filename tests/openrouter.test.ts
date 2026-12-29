@@ -100,6 +100,31 @@ describe('what can go wrong', () => {
     expect((await failure(problem(429, 'Daily limit', { 'X-RateLimit-Reset': midnight }))).details.canRetry).toBe(false)
   })
 
+  describe.each([
+    ['in the body of a 429', (error: object): Answer => ({ status: 429, body: { error } })],
+    ['in an error inside a 200', (error: object): Answer => ({ body: { error } })],
+    ['in an error on the choice of a 200', (error: object): Answer => completion(null, { choice: { error } })],
+  ])('rate-limit headers %s', (_, answer) => {
+    const limited = (headers: object) => failure(answer({ code: 429, message: 'Limit', metadata: { headers } }))
+
+    test('a used-up day is not tried again', async () => {
+      const { details } = await limited({ 'X-RateLimit-Limit': '50', 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': String(Date.now() + 5 * 3_600_000) })
+      expect(details.canRetry).toBe(false)
+    })
+
+    test('a short wait is kept to, whatever the case of the names', async () => {
+      const { details } = await limited({ 'x-ratelimit-reset': Date.now() + 20_000 })
+      expect(details.canRetry).toBe(true)
+      expect(details.waitMs).toBeGreaterThan(15_000)
+      expect(details.waitMs).toBeLessThanOrEqual(20_000)
+    })
+  })
+
+  test('the longer wait counts when the response and the body differ', async () => {
+    const error = { code: 429, message: 'Limit', metadata: { headers: { 'X-RateLimit-Reset': String(Date.now() + 5 * 3_600_000) } } }
+    expect((await failure({ status: 429, headers: { 'Retry-After': '3' }, body: { error } })).details.canRetry).toBe(false)
+  })
+
   test('429 without a time waits ten seconds', async () => {
     expect((await failure(problem(429))).details).toMatchObject({ canRetry: true, waitMs: 10_000 })
   })

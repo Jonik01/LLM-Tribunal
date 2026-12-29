@@ -48,7 +48,7 @@ Each line can be checked by someone who did not build the app.
 7. The protocol and the site show three separate verdicts. Neither contains a tally, a majority or an overall answer.
 8. Every trial produces two files, a protocol and a budget. The budget has a line for every model call, retries included, and its total equals the sum of its lines.
 9. One recorded trial used one model for every role, and a later one used several distinct models. Both are in the repository.
-10. No trial costs money. When too few free calls are left that day for a full trial, the site says so and still shows a recorded trial.
+10. No trial costs money. When too few free calls are left that day for a full trial, the site says so and still shows a recorded trial. How many calls count as too few is a setting that can change.
 11. Each automated check has been shown to fail on a deliberately broken input.
 12. The repository is public, the checks pass on `main`, and the address and repository are submitted on the Submit projects page.
 
@@ -73,3 +73,4 @@ Someone could reasonably expect each of these. We are leaving them out on purpos
 | 2026-12-29 | Item 6 of the definition of done lets a judge's reason rest on a scene from the series | A review of the design found that this file was stricter than the case pack |
 | 2026-12-29 | Money is ruled out. Free models have a daily limit on calls, so the thing to protect is that allowance | The owner's decision to use only free plans and models |
 | 2026-12-29 | No calls are kept back for the lecturer | The owner expects few visitors |
+| 2026-12-29 | The number of free calls needed to start a trial is a starting value, not a fixed rule | The owner's condition when approving the plan: it can change if the build allows for it |

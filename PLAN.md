@@ -16,7 +16,7 @@ visitor's browser ──> our app on Vercel ──> OpenRouter ──> the AI mo
 
 | Choice | Why | What we give up |
 | --- | --- | --- |
-| **Free plans and free models only** | Decided by the owner. The account holds no money, so nothing can be charged | More than 5 or 6 trials a day, and models we can rely on staying available |
+| **Free plans and free models only** | Decided by the owner. The account holds no money, so nothing can be charged | More than about 5 or 6 trials a day, and models we can rely on staying available |
 | **Vercel** hosts the site | It is separate from the owner's other project. On Netlify, both projects could draw on the same free credits, and running out takes every site offline | A trial must finish within 5 minutes. Less help from class, where Netlify is the suggested tool |
 | **No database** | The assignment asks for a live trial and two files. Neither needs one, and there is nothing to secure or keep awake | No saved trials, and no reliable limit per visitor |
 | **Build the trial before the website** | The rules that matter, such as keeping judges apart, can be tested for free without a page | Nothing to look at until turn 4 |
@@ -45,15 +45,15 @@ Each turn is one pull request, merged only with the owner's approval. Before a t
 - **Checked by:** every check in `SPEC.md` section 7 that does not need the website. Each one is shown to fail on a deliberately broken input. For example, we slip one judge's ruling into another judge's material, and the check must catch it.
 
 ### Turn 3: the first real trial, one model
-- **Result:** a short test of six free models, then a recorded trial with one model in all seven seats, timed.
+- **Result:** a short test of six free models, then a recorded trial with one model in all seven seats, timed. The daily trial limit is revisited against what the trials used.
 - **Checked by:** the automatic checks, a person reading the protocol for what software cannot judge, the 280-second limit, and a cost of exactly zero. Spread over a few days, because about 5 real trials fit in a day.
 
 ### Turn 4: the website, online
 - **Result:** the public page. Mockups come first, and the owner chooses a direction before it is built.
-- **Checked by:** a full live trial on the public address, started without an account; the page when fewer than 10 free calls are left that day; a double click, a refresh and a dropped connection, none of which may start a second trial; and a phone-sized screen.
+- **Checked by:** a full live trial on the public address, started without an account; the page when too few free calls are left that day to start a trial; a double click, a refresh and a dropped connection, none of which may start a second trial; and a phone-sized screen.
 
 ### Turn 5: several models
-- **Result:** a recorded trial with five different free models, compared with turn 3.
+- **Result:** a recorded trial with five different free models, compared with turn 3. The daily trial limit is revisited again.
 - **Checked by:** the same checks and the same reading.
 
 ### Turn 6: ready to submit
@@ -76,7 +76,9 @@ Exact steps are given when each one is due. Keys go only into the ignored file o
 
 Nothing, and it cannot start costing anything by accident: the OpenRouter account has no credit and no payment card, and a check refuses any model that is not free.
 
-What we have instead of a money budget is 50 free model calls a day. A clean trial uses 7. Anyone can start a trial while at least 10 calls are left, which is the most one trial can use. That gives 5 or 6 trials a day.
+What we have instead of a money budget is 50 free model calls a day. A clean trial uses 7. To start with, anyone can start a trial while at least 10 calls are left, which is the most one trial can use. That gives 5 or 6 trials a day.
+
+That limit is a starting value, not a fixed rule. It is one setting in the code, and it can change if real trials show there is room. The 50 calls a day are OpenRouter's limit and outside our control.
 
 ## What could go wrong
 
@@ -87,4 +89,4 @@ What we have instead of a money budget is 50 free model calls a day. A clean tri
 
 ## What approving means
 
-Approval covers the design in `SPEC.md`, Vercel without a database, free models only, one daily limit on trials that is the same for everyone, a public repository and this order of work. The models for the live site are settled in turn 5. Anything here can be changed: say what, and the plan is updated first.
+Approval covers the design in `SPEC.md`, Vercel without a database, free models only, a daily limit on trials that is the same for everyone and can be adjusted, a public repository and this order of work. The models for the live site are settled in turn 5. Anything here can be changed: say what, and the plan is updated first.

@@ -117,7 +117,9 @@ The last one is only a spare because OpenRouter showed no uptime for it on 2026-
 
 An account that never bought credit gets 50 free-model calls a day and 20 a minute. Extra accounts or keys do not add any. We assume that failed calls count too. A clean trial uses 7 calls. OpenRouter reports how many are left, so no database is needed.
 
-There is one rule: anyone can start a trial while at least 10 free calls are left that day, which is the most one trial can use. That gives 5 or 6 trials a day. Below 10, the page says when the count resets and offers the recorded trials.
+To start with, there is one rule: anyone can start a trial while at least 10 free calls are left that day, which is the most one trial can use. That gives 5 or 6 trials a day. Below that, the page says when the count resets and offers the recorded trials.
+
+The 10 is a starting value, not a fixed rule. It is one setting in the code, and we revisit it after turns 3 and 5 against what real trials use. Two things stay fixed: nothing costs money, and OpenRouter's own limit of 50 calls a day is outside our control.
 
 An earlier version kept some calls back for the lecturer behind a passcode. We dropped it on 2026-12-29 because few visitors are expected, and it would have added a password, a setting and tests to protect against traffic we do not expect. It can be added later. The risk we accept is that on a busy day the lecturer may find only recorded trials.
 
@@ -175,7 +177,7 @@ Each check has a test that feeds it a deliberately broken case and confirms that
 | Budget adds up | A missing retry, a total that differs from its rows, an unknown cost shown as zero | Tests, and every trial |
 | One press, one trial | A double click, a refresh or a dropped connection starting a second trial | Tests |
 | No paid model | A model without `:free` in its name, or a reported cost above zero | Tests, and every trial |
-| Allowance kept | A trial starting with fewer than 10 calls left, or making an eleventh call | Tests, and every trial |
+| Allowance kept | A trial starting with fewer free calls left than the setting in section 5 requires (10 to start with), or making more than its maximum of 10 calls | Tests, and every trial |
 | Case unchanged | An edit to the charge sheet, a profile, an output format or the evidence rules | Tests |
 | No secrets | A key committed to the repository | Every push |
 
@@ -212,9 +214,9 @@ Each turn ends with working checks, updated documents and an entry in section 9.
 
 1. **Framing and design.** These documents, approved.
 2. **The trial without real models.** Case files, the trial, all checks and both files, run from the command line with the stand-in. Costs nothing.
-3. **First real trial, one model.** Try and time the six candidates, record a trial, read the protocol by hand and fix prompts, spread over several days. Needs an OpenRouter account without credit, and a key. The agents' cloud environment cannot reach openrouter.ai, and the owner declined to open it on 2026-12-29, so real trials run on the owner's computer or on the hosted site. Before them, the owner checks on OpenRouter that the models are still offered for free.
+3. **First real trial, one model.** Try and time the six candidates, record a trial, read the protocol by hand and fix prompts, spread over several days. Revisit the daily trial limit. Needs an OpenRouter account without credit, and a key. The agents' cloud environment cannot reach openrouter.ai, and the owner declined to open it on 2026-12-29, so real trials run on the owner's computer or on the hosted site. Before them, the owner checks on OpenRouter that the models are still offered for free.
 4. **The website, online.** Mockups first. Needs a Vercel account.
-5. **Several models.** Record a trial with five different free models and compare it with the one from turn 3.
+5. **Several models.** Record a trial with five different free models and compare it with the one from turn 3. Revisit the daily trial limit again.
 6. **Ready to submit.** Go through the definition of done line by line, make sure the repository is public, and submit.
 
 ## 9. Turn history

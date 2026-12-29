@@ -43,12 +43,6 @@ function retryAdvice(code: number, headers: Headers): { canRetry: boolean; waitM
   return waitMs > longestWaitMs ? { canRetry: false } : { canRetry: true, waitMs }
 }
 
-function describeError(error: Json): string {
-  const metadata = asObject(error['metadata'])
-  const parts = [error['message'], metadata['provider_name'], metadata['raw']]
-  return parts.filter((part) => typeof part === 'string' && part !== '').map((part) => String(part).slice(0, 300)).join(' | ') || 'No explanation was given.'
-}
-
 /** Calls free models through OpenRouter. The rules it follows are listed, with links, in docs/plans/turn-3.md. */
 export class OpenRouter implements ModelClient {
   readonly source = 'openrouter'
@@ -80,7 +74,7 @@ export class OpenRouter implements ModelClient {
     // An error can come inside a successful response, next to part of an answer. That part is never used.
     for (const error of [body['error'], choice['error']].filter(Boolean).map(asObject)) {
       const code = asNumber(error['code']) ?? 500
-      throw this.#failure(`The model failed (${code}): ${describeError(error)}`, { ...usage, ...retryAdvice(code, headers) })
+      throw this.#failure(`The model failed (${code}): ${this.#describe(error)}`, { ...usage, ...retryAdvice(code, headers) })
     }
     const text = asObject(choice['message'])['content']
     const finish = choice['finish_reason']
@@ -145,13 +139,24 @@ export class OpenRouter implements ModelClient {
     }
     const body = asObject(parsed)
     if (!response.ok) {
-      throw this.#failure(`OpenRouter answered ${response.status}: ${describeError(asObject(body['error']))}`, retryAdvice(response.status, response.headers))
+      throw this.#failure(`OpenRouter answered ${response.status}: ${this.#describe(asObject(body['error']))}`, retryAdvice(response.status, response.headers))
     }
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) throw this.#failure('OpenRouter sent something that could not be read.', { waitMs: faultWaitMs })
     return { body, headers: response.headers }
   }
 
+  #hideKey(text: string): string {
+    return text.replaceAll(this.#key, '[key hidden]')
+  }
+
+  #describe(error: Json): string {
+    const metadata = asObject(error['metadata'])
+    const parts = [error['message'], metadata['provider_name'], metadata['raw']].filter((part) => typeof part === 'string' && part !== '')
+    // The key is hidden before the text is shortened. The other way round, a cut through the key would leave half of it.
+    return parts.map((part) => this.#hideKey(String(part)).slice(0, 300)).join(' | ') || 'No explanation was given.'
+  }
+
   #failure(message: string, details: ConstructorParameters<typeof ModelCallError>[1]): ModelCallError {
-    return new ModelCallError(message.replaceAll(this.#key, '[key hidden]'), { canRetry: true, ...details })
+    return new ModelCallError(this.#hideKey(message), { canRetry: true, ...details })
   }
 }

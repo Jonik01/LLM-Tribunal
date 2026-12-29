@@ -165,6 +165,15 @@ describe('the key', () => {
     expect(inspect(error, { depth: 9 })).not.toContain(key)
   })
 
+  test.each([
+    ['message', { message: `${'x'.repeat(280)}${key}` }],
+    ['raw', { message: 'Refused', metadata: { raw: `${'x'.repeat(280)}${key}` } }],
+  ])('leaves no part behind when a long %s is shortened in the middle of it', async (_, error) => {
+    const { message } = await failure({ status: 401, body: { error: { code: 401, ...error } } })
+    expect(message).toContain('xxx')
+    expect(message).not.toContain(key.slice(0, 6))
+  })
+
   test('cannot be read from the client', () => {
     for (const text of [String(client), JSON.stringify(client), inspect(client, { depth: 9, showHidden: true })]) expect(text).not.toContain(key)
   })

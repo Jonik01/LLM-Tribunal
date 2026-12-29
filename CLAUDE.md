@@ -6,6 +6,7 @@ A college assignment. Seven AI agents hold a trial on one question: was Jon Snow
 
 ## Read first
 
+- `docs/assignment.md`: the assignment as given, and how it is graded.
 - `FRAMING.md`: the problem, the reader, the definition of done and what is out of scope.
 - `SPEC.md`: the design, the checks, the open questions and the turn history (section 9).
 

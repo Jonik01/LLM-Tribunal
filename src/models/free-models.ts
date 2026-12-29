@@ -14,7 +14,7 @@ export const candidates: readonly Candidate[] = [
   { model: 'google/gemma-4-26b-a4b-it:free' },
   { model: 'particle-ai/particle-1:free', reasoning: { effort: 'none' } },
   { model: 'recursive/flint-v1.1:free' },
-  { model: 'nvidia/nemotron-3-ultra-550b-a55b:free', reasoning: { effort: 'medium' } }, // The lowest it offers.
+  { model: 'nvidia/nemotron-3-ultra-550b-a55b:free', reasoning: { effort: 'medium' } }, // The lowest it lists above none.
   { model: 'google/gemma-4-31b-it:free' },
   { model: 'nvidia/nemotron-3.5-super-vl:free', reasoning: { enabled: false } }, // It lists no levels, only that reasoning is optional.
 ]

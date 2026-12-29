@@ -145,6 +145,30 @@ One call for each, with the present prompts, in one run. A call that is refused 
 
 The last four were added because turn 5 needs five different models, and only two makers' models have answered so far.
 
+### What the second look showed, 2026-12-29
+
+Results: `runs/model-tests/2026-12-29T20-40-43-349Z.md`. Seven calls were made. Three models answered, and all three statements passed the automatic checks. The other four were refused at once, as before.
+
+| Model | Setting | Seconds | Before |
+| --- | --- | --- | --- |
+| `nemotron-3.5-super-vl` | reasoning switched off | 9.2 | 47.2 in the first test, 73.8 for the same seat in the second trial |
+| `nemotron-3-ultra` | effort `medium` | 4.7 | 6.8 |
+| `particle-1` | effort `none` | 19.0 | 86.6 with `low` |
+
+A strict reading of the three, all for the seat of Jon Snow, by an AI agent and not confirmed by the owner:
+
+- **`particle-1` without reasoning: the best of the three.** It makes all five admissions, cites nothing after the killing, and speaks as Jon in its answer and closing. It still states a guess as a fact: "any attempt to arrest or publicly oppose her would have failed and cost more lives". So does "warning her would have given her time to use Drogon".
+- **`nemotron-3-ultra`: better than its first answer, with a clear breach.** It now makes all five admissions and no longer cites F8 for Jon's motives. But it cites "his resignation to exile afterward", which happens after the killing, although the prompt forbids that in a line of its own. It writes "If I walked away, the killing continued" as a fact, says that Jon had "a stronger hereditary claim", which F7 does not say, and gives F6 as the source for "unarmed".
+- **`nemotron-3.5-super-vl` without reasoning: fast, but it follows the rules less well.** It leaves out that Tyrion's words influenced Jon, and that the killing may have caused turmoil. With reasoning, in the second trial, it made both admissions. It states "Letting her live was not a real alternative" as a fact.
+
+**For time:** at 19 seconds a call, two rounds and a retry fit easily. A judge reads more than twice as much, so this has to be measured in a trial.
+
+**For turn 5:** three models from two makers can be used now. Four were refused on both tries, about 25 minutes apart on one evening, which says nothing about other days. `flint-v1.1` was too slow and cannot switch its reasoning off.
+
+**What this does not show:** each result is one answer. None of these settings has been tried on a judge or in a whole trial.
+
+**A side effect:** the settings are kept in one table in the code, so a new trial with `nemotron-3.5-super-vl` would now run without reasoning. The two recorded trials ran with it.
+
 ## Review focus
 
 1. **The key in an error text.** Hidden, also when the server repeats it. (Task 4)
@@ -191,6 +215,7 @@ One call per model, one after another, with Jon Snow's prompt and the real case.
 ### Task 8: The candidate test, for real (8 calls)
 - [x] After the review: run it, commit the results file, answer the three questions above.
 - [x] Choose the model and settings.
+- [x] Take a second look at three models with other settings, and call the four busy ones once more.
 
 ### Task 9: The first real trial (up to 30 calls)
 - [x] Commit first. Run a trial, commit both files whatever the outcome.

@@ -108,7 +108,9 @@ The owner decided on 2026-12-29 that the project uses free plans and free models
 
 ### Step 1: one model in every seat
 
-The first real trial uses `nvidia/nemotron-3.5-super-vl:free`. The planned first candidate, `z-ai/glm-5.3:free`, was too busy to answer in the test. Of the three models that answered, this one leaves room for two rounds and a retry, and it followed the rules better than the fastest one. The choice rested on one answer from each model. That trial, on 2026-12-29, was complete: seven calls, 177 seconds, cost 0. A first reading by an AI agent found clear problems in what the agents wrote, listed in `runs/real/2026-12-29T20-23-46-117Z/reading.md`. A second trial with new prompts was also complete, in 252 seconds. Its reading, in `runs/real/2026-12-29T20-32-46-385Z/reading.md`, finds some problems gone, some left and some new. Whether to keep this model is open. Turn 3 tries one statement from each of the six candidates below and two more spares, which costs eight calls, before choosing.
+The first real trial uses `nvidia/nemotron-3.5-super-vl:free`. The planned first candidate, `z-ai/glm-5.3:free`, was too busy to answer in the test. Of the three models that answered, this one leaves room for two rounds and a retry, and it followed the rules better than the fastest one. The choice rested on one answer from each model. That trial, on 2026-12-29, was complete: seven calls, 177 seconds, cost 0. A first reading by an AI agent found clear problems in what the agents wrote, listed in `runs/real/2026-12-29T20-23-46-117Z/reading.md`. A second trial with new prompts was also complete, in 252 seconds. Its reading, in `runs/real/2026-12-29T20-32-46-385Z/reading.md`, finds some problems gone, some left and some new. 
+
+**Proposed for the website: `particle-ai/particle-1:free` with reasoning switched off (effort `none`).** It answered in 19 seconds, made every admission its profile requires, and cited nothing after the killing. The two trials with `nemotron-3.5-super-vl` took up to 252 seconds, which leaves no room for a retry. The evidence is thin: one answer with this setting and one with more reasoning, both as an advocate. It has never been a judge and has never been used in a whole trial. It needs one complete trial, read by hand, before the website relies on it. In turn 3 the six candidates below and two more spares were called once each, and seven of these eight once more with the final prompts.
 
 ### Step 2: several models
 
@@ -121,7 +123,7 @@ The first real trial uses `nvidia/nemotron-3.5-super-vl:free`. The planned first
 | Judge C | `recursive/flint-v1.1:free` |
 | Spare | `nvidia/nemotron-3-ultra-550b-a55b:free` |
 
-The last one is only a spare because it was hardly up on 2026-12-29. Two more spares were added for that reason: `google/gemma-4-31b-it:free` and `nvidia/nemotron-3.5-super-vl:free`. All eight were offered at a price of zero that day. Each was called once on 2026-12-29: `particle-1` and the two NVIDIA models gave an acceptable statement, `flint-v1.1` took more than 140 seconds, and the providers of the other four refused the call as too busy. One call says little, so the line-up stays open. Free models can be withdrawn at any time. A replacement is made in the repository, never silently during a trial.
+The last one is only a spare because it was hardly up on 2026-12-29. Two more spares were added for that reason: `google/gemma-4-31b-it:free` and `nvidia/nemotron-3.5-super-vl:free`. All eight were offered at a price of zero that day. On 2026-12-29, `particle-1` and the two NVIDIA models answered on both tries with acceptable statements. `flint-v1.1` was tried once and took more than 140 seconds. The providers of the other four refused both tries as too busy. So only three models from two makers can be used at the moment, and the line-up stays open. Free models can be withdrawn at any time. A replacement is made in the repository, never silently during a trial.
 
 **Each side gets the same pair of models**, so neither wins by having the stronger writer. Each judge gets a model from a different maker. The price is that when two judges disagree, the reader cannot tell whether the philosophy or the model caused it. The step 1 trial, where all judges share a model, is kept for comparison, and the site says this plainly.
 
@@ -218,7 +220,19 @@ These checks cannot judge what a statement means. For each recorded trial a pers
 | Which approach from section 2? | A: one app on Vercel, no database | Turn 2 | Approved by the owner on 2026-12-29 |
 | When does the repository become public? | Once this design is approved | Turn 2 | Approved on 2026-12-29. The repository has been public since that day |
 | May the project cost money? | No | Turn 2 | Decided by the owner on 2026-12-29: no |
-| Which line-up in step 2? | The free line-up in section 5, adjusted after testing | Turn 5 | Open |
+| Which line-up in step 2? | The free line-up in section 5, adjusted after testing. If the busy models stay busy: the three that answer, with the same pair on each side | Turn 5 | Open |
+| Which model does the website use until turn 5? | `particle-ai/particle-1:free` without reasoning, after one complete trial with it | Turn 4 | Open |
+
+### Problems left for later
+
+| Problem seen in turn 3 | What we could do | When |
+| --- | --- | --- |
+| Judges copy the advocates' sentences as their own | Tell judges to use their own words, and check a ruling for long runs of words that also stand in an argument | Before the trial in turn 4 |
+| A judge's doubt would not flip its verdict | Ask for the doubt as "if this were so, my verdict would be the other one, because". Only a person can check that it makes sense | Before the trial in turn 4 |
+| Facts cited for what they do not say | Show each cited fact in full next to the claim on the page, so that the reader can compare them | Turn 4 |
+| A trial can come close to its 280 seconds | Use less reasoning, as proposed in section 5. If that is not enough, one request for each seat, as in section 3 | Turn 4 |
+| The count of free calls lags by some minutes | Say on the page that the number of trials left is approximate. A trial that runs out of calls is already shown as incomplete | Turn 4 |
+| Four of the candidates were too busy on both tries | Try them on other days, or use fewer models. The assignment asks for several, not for five | Turn 5 |
 
 ### Build order
 
@@ -260,3 +274,24 @@ Each turn ends with working checks, updated documents and an entry in section 9.
   - The first comparison of the case files raised a false alarm over a title that appears twice in the pack.
   - One test was wrong while the code was right: it counted an earlier judge as an advocate.
   - `main` is not protected yet, so GitHub does not stop a merge when the checks fail.
+
+### Turn 3: the first real trial, one model (2026-12-29)
+
+**Waiting for the owner's approval.**
+
+- **Specified:** a short test of free models, then a recorded trial with one model in all seven seats, timed, at a cost of zero. The task plan, `docs/plans/turn-3.md`, was committed before any code.
+- **Built:** a client for OpenRouter, the option `--real`, a command that tries the candidate models, stopping a trial from outside, waiting before a retry, the seconds of each call in the budget file, and five new rules in the prompts.
+- **Verified:**
+  - All 284 tests passed. 23 checks and rules were switched off in turn, and tests failed each time.
+  - Eight free models were called once and seven of them again. Three answered both times.
+  - Two real trials were run with `nvidia/nemotron-3.5-super-vl:free`. Both were complete: seven calls, no retry, cost 0. They took 177 and 252 seconds.
+  - An AI agent read both protocols by hand and listed the problems next to them.
+  - Not checked: the owner has not confirmed the readings, and two scenes are open questions for the owner. The model proposed for the website has not been used in a trial. "One press, one trial" is for turn 4.
+- **Learned and changed:**
+  - The automatic checks passed every statement in both trials, and the readings still found many problems. The checks see the form and not the sense.
+  - The first trial had missing admissions, a cited event after the killing, and judges who skipped their own questions. After new prompt rules these were mostly gone in the second trial. New problems appeared, such as a judge whose doubt points the wrong way. One trial against one does not show what caused either.
+  - The planned first model, `z-ai/glm-5.3:free`, was too busy to answer, so another was used.
+  - Reasoning takes most of the time. With little or none, the three models that answered took 5 to 19 seconds.
+  - A review found two faults in the client before the first real call: part of the key could have shown in an error text, and a used-up day could have been taken for a busy moment.
+  - The count of free calls lags by some minutes. The first note about it had to be corrected.
+  - The first reading was wrong in one point about the word "unarmed" and was corrected.

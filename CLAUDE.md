@@ -2,7 +2,7 @@
 
 A college assignment. Seven AI agents hold a trial on one question: was Jon Snow justified in killing Daenerys Targaryen? Four argue, three judge, and the reader decides.
 
-**Status:** design approved on 2026-12-29. Turn 2 in `PLAN.md`, the trial with stand-in models, was approved on 2026-12-29. Turn 3, the first real trial, is being built: `docs/plans/turn-3.md` shows how far it is. Eight free models have been called once each, and two real trials with one model have been run, both complete. There is no website yet.
+**Status:** design approved on 2026-12-29. Turn 2 in `PLAN.md`, the trial with stand-in models, was approved on 2026-12-29. Turn 3, the first real trial, is built and waits for the owner's approval. Two real trials with one model have been run, both complete. The next model is proposed in `SPEC.md` section 5 and is not approved yet. There is no website yet.
 
 ## Read first
 

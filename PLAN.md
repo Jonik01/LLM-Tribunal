@@ -45,7 +45,7 @@ Each turn is one pull request, merged only with the owner's approval. Before a t
 - **Checked by:** every check in `SPEC.md` section 7 that does not need the website. Each one is shown to fail on a deliberately broken input. For example, we slip one judge's ruling into another judge's material, and the check must catch it.
 
 ### Turn 3: the first real trial, one model
-- **Result:** a short test of six free models, then a recorded trial with one model in all seven seats, timed. The daily trial limit is revisited against what the trials used.
+- **Result:** a short test of eight free models, then a recorded trial with one model in all seven seats, timed. The daily trial limit is revisited against what the trials used.
 - **Checked by:** the automatic checks, a person reading the protocol for what software cannot judge, the 280-second limit, and a cost of exactly zero. Spread over a few days, because about 5 real trials fit in a day.
 
 ### Turn 4: the website, online

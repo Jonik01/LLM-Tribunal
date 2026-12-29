@@ -83,36 +83,36 @@ The six in `SPEC.md` section 5, and two more spares, because `nvidia/nemotron-3-
 
 ### Task 1: Braces before the JSON
 **Changes:** `readJson` in `src/tribunal/statements.ts`.
-- [ ] Tests: `I will use {three} points: {"a":1}` is read; braces inside a text value are left alone; two JSON objects fail; an object that never closes fails, even if a smaller one inside it is complete. Fail, implement, pass, commit.
+- [x] Tests: `I will use {three} points: {"a":1}` is read; braces inside a text value are left alone; two JSON objects fail; an object that never closes fails, even if a smaller one inside it is complete. Fail, implement, pass, commit.
 
 ### Task 2: What a failed call can say
 **Changes:** `ModelCallError(message, { canRetry?, waitMs?, tokens?, cost? })` in `src/models/client.ts`; `src/tribunal/trial.ts`.
-- [ ] Tests: the trial waits `waitMs` before the retry; it does not retry if waiting would leave too little time; tokens and cost of a failed call are in the record; a failed call with a cost above 0 ends the trial. Fail, implement, pass, commit.
+- [x] Tests: the trial waits `waitMs` before the retry; it does not retry if waiting would leave too little time; tokens and cost of a failed call are in the record; a failed call with a cost above 0 ends the trial. Fail, implement, pass, commit.
 
 ### Task 3: Stopping a trial from outside
 **Changes:** `TrialOptions.signal?: AbortSignal`.
-- [ ] Tests: stopped midway, the trial is incomplete, says that it was stopped and starts no more calls; stopped before the start, it makes none. Fail, implement, pass, commit.
+- [x] Tests: stopped midway, the trial is incomplete, says that it was stopped and starts no more calls; stopped before the start, it makes none. Fail, implement, pass, commit.
 
 ### Task 4: The OpenRouter client
 **Produces:** `src/models/free-models.ts` with `candidates: { model: string; effort?: 'low' | 'medium' }[]`; `src/models/openrouter.ts` with `class OpenRouter implements ModelClient { constructor(key: string, options?: { baseUrl?: string }); publiclyListed(models: string[], signal: AbortSignal): Promise<string[]> }`; `tests/fixtures/fake-server.ts`; `tests/no-network.ts`, loaded before every test.
-- [ ] Sending: the address, the key in the header, model, both messages, `max_tokens`, effort only where the table has one, no fallback list. A name without `:free` is refused and nothing is sent.
-- [ ] Reading: text, token counts and cost as reported; each left out when missing.
-- [ ] Errors, one test each: 400, 401, 402, 403, 404 are not retried; 408, 502, 503 are; 429 with a short wait, a long wait and no wait; an error at the top of a 200 and on its choice; empty answer; `length`; `content_filter`; no choices; a web page; no connection; an abort.
-- [ ] Key: not in any error text, not in `String(client)`, `JSON.stringify(client)` or `util.inspect(client)`.
-- [ ] `freeCallsLeft`: reads `remaining`, resets at the next midnight UTC, fails if the field is missing or not a whole number. `offered`: from the account's list, only at a price of zero, fails if the list is missing. Fail, implement, pass, commit.
+- [x] Sending: the address, the key in the header, model, both messages, `max_tokens`, effort only where the table has one, no fallback list. A name without `:free` is refused and nothing is sent.
+- [x] Reading: text, token counts and cost as reported; each left out when missing.
+- [x] Errors, one test each: 400, 401, 402, 403, 404 are not retried; 408, 502, 503 are; 429 with a short wait, a long wait and no wait; an error at the top of a 200 and on its choice; empty answer; `length`; `content_filter`; no choices; a web page; no connection; an abort.
+- [x] Key: not in any error text, not in `String(client)`, `JSON.stringify(client)` or `util.inspect(client)`.
+- [x] `freeCallsLeft`: reads `remaining`, resets at the next midnight UTC, fails if the field is missing or not a whole number. `offered`: from the account's list, only at a price of zero, fails if the list is missing. Fail, implement, pass, commit.
 
 ### Task 5: Real or stand-in on the command line
 **Changes:** `src/cli.ts`: `--real --model <name>`. The key comes from `OPENROUTER_API_KEY`, or from `.env` when the command starts.
-- [ ] Tests: the stand-in is the default; `--real` without a model or without a key does not start; a real trial against the fake server writes to `runs/real/` and is not labeled as a test run. Fail, implement, pass, commit.
+- [x] Tests: the stand-in is the default; `--real` without a model or without a key does not start; a real trial against the fake server writes to `runs/real/` and is not labeled as a test run. Fail, implement, pass, commit.
 
 ### Task 6: The candidate test
 **Produces:** `npm run try-models -- --real`; `src/try-models.ts` with `tryModels(options): Promise<string>`, which gives the text of the results file. Without `--real` it only says what it would do.
 
 One call per model, one after another, with Jon Snow's prompt and the real case. Results go to `runs/model-tests/<time>.md`: time, valid JSON or not, accepted or not, tokens, cost, the exact error, calls left, and each full answer.
-- [ ] Tests against the fake server: one call per model and never more than 8; does not start with too few calls left; a failing model does not stop the others; a cost above 0 does; a model that is not offered is listed and not called; the file is written even if a later step fails. Fail, implement, pass, commit.
+- [x] Tests against the fake server: one call per model and never more than 8; does not start with too few calls left; a failing model does not stop the others; a cost above 0 does; a model that is not offered is listed and not called; the file is written even if a later step fails. Fail, implement, pass, commit.
 
 ### Task 7: Documents
-- [ ] Show that the new checks can fail, as in turn 2. Update `SPEC.md`, `CLAUDE.md`, `README.md` and this plan. Push. **Stop and report.**
+- [x] Show that the new checks can fail, as in turn 2. Update `SPEC.md`, `CLAUDE.md`, `README.md` and this plan. Push. **Stop and report.**
 
 ### Task 8: The candidate test, for real (8 calls)
 - [ ] After the review: run it, commit the results file, answer the three questions above, choose the model and settings.
@@ -128,8 +128,35 @@ One call per model, one after another, with Jon Snow's prompt and the real case.
 
 ## Results: can each check fail?
 
-To be filled in by task 7.
+Run on 2026-12-29, as in turn 2: each check was switched off alone, all tests were run, and the check was restored. All 17 were caught.
+
+The block that keeps tests away from the internet has a test, but was not switched off, because that would have sent a real request.
+
+| Switched off | Tests that failed | One of them |
+| --- | --- | --- |
+| Client refuses a model that is not free | 1 | nothing at all for a model that is not free |
+| Answer cut off by length has failed | 1 | an answer that is cut off by the length limit may be tried again, and keeps its counts |
+| Error at the top of a 200 response | 1 | an error at the top of a 200 response |
+| Error on the choice of a 200 response | 1 | an error on the choice of a 200 response, next to half an answer |
+| Key hidden in error texts | 4 | never shows the key, even when the server repeats it |
+| Used-up day is not retried | 1 | 429 because the day is used up is not tried again |
+| Calls left must be a whole number | 5 | {} is not taken for a number |
+| Only models at a price of zero are offered | 2 | a model with a price above zero does not count |
+| Offered comes from the account's own list | 2 | come from the account's own list |
+| Trial can be stopped from outside | 2 | midway: it is incomplete, says so, and starts no more calls |
+| Cost of a failed call ends the trial | 1 | a cost above zero ends the trial, without a retry |
+| Retry waits as long as asked | 2 | the retry waits that long |
+| Exactly one JSON object | 1 | fails on two objects |
+| JSON that never closes has failed | 1 | fails on an object that never closes, with a complete one inside |
+| A real trial only with --real | 4 | writes both files of a complete trial |
+| Candidate test stops at a cost | 1 | a cost above zero stops everything |
+| Candidate test makes at most 8 calls | 1 | refuses more than eight models, and a model that is not free |
 
 ## Decisions made while building, and what failed
 
-None yet.
+- **`src/environment.ts` was added.** It lets Node read `.env`, and only when `--real` is given. A stand-in trial never opens that file.
+- **`src/time.ts` was added.** The trial and the candidate test share its time limits.
+- **An answer that contains the key is thrown away.** No prompt contains the key, so this should never happen.
+- **Tasks 2 and 3 share one commit,** because both change the same few lines of the trial.
+- **Two tests of the client failed at first.** An empty object from the server was reported as unreadable, instead of naming what was missing. It was refused either way.
+- **The command's options changed in a way that broke all its older tests until it was rewritten.** That was expected: the tests were changed first.

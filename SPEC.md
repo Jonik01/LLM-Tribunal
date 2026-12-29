@@ -40,14 +40,14 @@ charge sheet ──┬─> Jon Snow     (defense)     ─┐
                                                                  protocol.md + budget.csv
 ```
 
-1. The visitor presses start. Before the trial starts, the app asks OpenRouter how many free calls are left today and whether all the chosen models are still offered. If the answer rules out a full trial, it does not start and the page says why, so no calls are wasted. No text from the visitor ever reaches a model, so the site cannot be used as a free chatbot or be talked into something else.
+1. The visitor presses start. Before the trial starts, the app asks OpenRouter how many free calls are left today and whether all the chosen models can still be called by this account at a price of zero. If the answer rules out a full trial, it does not start and the page says why, so no calls are wasted. No text from the visitor ever reaches a model, so the site cannot be used as a free chatbot or be talked into something else.
 2. The four advocates are called at the same time, in separate requests.
 3. Each statement is checked (section 7). A statement that fails gets one more attempt, with the list of what was wrong. A second failure ends the trial as incomplete. A trial makes at most 10 calls: 7, plus up to 3 retries with at most one per seat. Once a seat has failed for good, calls under way may finish, but no new one starts, so that no free calls are wasted. A call that fails because the day's calls are used up is not retried.
 4. Only when all four pass are the three judges called, at the same time and in separate requests. All see the arguments in the pack's order, without the names of the models that wrote them.
 5. Rulings are checked in the same way, and shown together once all three are in, so the first to arrive does not color how the others are read.
 6. The two files are offered for download.
 
-The whole trial has a deadline of 280 seconds, to stay inside the 300-second limit. A retry starts only if at least as much time is left as the first attempt took. Nobody has timed the free models yet, so turn 3 times every candidate before the website is built. If a trial cannot fit, we first try faster models, then one request per seat, with the server signing each statement so that a visitor cannot alter it on the way to the judges. An incomplete trial says which seat failed and why, and still produces both files. The protocol is marked INCOMPLETE at the top, and the budget shows what was used.
+The whole trial has a deadline of 280 seconds, to stay inside the 300-second limit. A retry starts only if at least as much time is left as the first attempt took. If a model is busy, the retry first waits as long as OpenRouter asks, up to 60 seconds. Nobody has timed the free models yet, so turn 3 times every candidate before the website is built. If a trial cannot fit, we first try faster models, then one request per seat, with the server signing each statement so that a visitor cannot alter it on the way to the judges. An incomplete trial says which seat failed and why, and still produces both files. The protocol is marked INCOMPLETE at the top, and the budget shows what was used.
 
 If the visitor closes the page, no further calls are started. Nothing is stored on the server.
 
@@ -72,7 +72,7 @@ The code that prepares a judge's material accepts only the charge sheet and four
 
 ### What each agent returns
 
-Agents are asked in plain text to answer in JSON, a structured format. Our own checks validate the answer, and the app turns it into readable text. JSON inside a code block or with text around it is accepted. An answer with a part we did not ask for fails, because dropping that part would change what the agent said. We do not rely on OpenRouter to enforce the structure, because only three of the six candidate models state that they support that.
+Agents are asked in plain text to answer in JSON, a structured format. Our own checks validate the answer, and the app turns it into readable text. JSON inside a code block or with text around it is accepted, also when that text has braces of its own. There must be exactly one JSON object, and it must be complete. An answer that was cut off at the length limit has failed, even if it can be read. An answer with a part we did not ask for fails, because dropping that part would change what the agent said. We do not rely on OpenRouter to enforce the structure, because only three of the six candidate models state that they support that.
 
 - **Advocate:** position; three points; strongest point against, with the answer; doubt; closing.
 - **Judge:** verdict; main principle; two or more reasons; strongest objection, with the answer; doubt that would flip the verdict.
@@ -98,7 +98,7 @@ The owner decided on 2026-12-29 that the project uses free plans and free models
 
 ### Step 1: one model in every seat
 
-The first candidate is `z-ai/glm-5.3:free`. Turn 3 tries one statement from each of the six candidates below, which costs six calls, before choosing.
+The first candidate is `z-ai/glm-5.3:free`. Turn 3 tries one statement from each of the six candidates below and two more spares, which costs eight calls, before choosing.
 
 ### Step 2: several models
 
@@ -111,7 +111,7 @@ The first candidate is `z-ai/glm-5.3:free`. Turn 3 tries one statement from each
 | Judge C | `recursive/flint-v1.1:free` |
 | Spare | `nvidia/nemotron-3-ultra-550b-a55b:free` |
 
-The last one is only a spare because OpenRouter showed no uptime for it on 2026-12-29. All six were offered at a price of zero that day. Nobody has yet tested them for speed, quality or JSON. Free models can be withdrawn at any time. A replacement is made in the repository, never silently during a trial.
+The last one is only a spare because it was hardly up on 2026-12-29. Two more spares were added for that reason: `google/gemma-4-31b-it:free` and `nvidia/nemotron-3.5-super-vl:free`. All eight were offered at a price of zero that day. Nobody has yet tested them for speed, quality or JSON. Free models can be withdrawn at any time. A replacement is made in the repository, never silently during a trial.
 
 **Each side gets the same pair of models**, so neither wins by having the stronger writer. Each judge gets a model from a different maker. The price is that when two judges disagree, the reader cannot tell whether the philosophy or the model caused it. The step 1 trial, where all judges share a model, is kept for comparison, and the site says this plainly.
 
@@ -129,7 +129,7 @@ Two trials started in the same moment may both see the same number. If the calls
 
 Our own testing uses the same 50 calls. Real trials in turns 3 and 5 are therefore spread over several days, and we do no testing while the site is being graded.
 
-Every call also has a maximum answer length, so that one long answer cannot use up the trial's time. Turn 3 sets it.
+Every call also has a maximum answer length, so that one long answer cannot use up the trial's time. It starts at 10,000 tokens, because a model's reasoning counts too, and some of these models reason as much as they are allowed unless told otherwise. We ask for little reasoning where a model offers that choice. Turn 3 settles both.
 
 ### Alternatives considered
 

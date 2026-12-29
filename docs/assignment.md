@@ -22,4 +22,4 @@ Copied on 2026-12-29 from the lecturer's instructions. Do not edit the quoted te
 
 `Tribunal_Jon_Snow_Case_Asset_Pack.docx`, version 1.0, SHA-256 `ff1af5391fb35dd5c4d53f330e1485a8aa0fc34d9c0fbc2f9863e8835c5c6ab4`.
 
-The Word file is kept outside this repository. Its charge sheet and profiles will be copied into `case/` in build turn 2.
+The Word file is kept outside this repository. Its charge sheet, evidence rules, output formats and profiles are copied in `case/`.

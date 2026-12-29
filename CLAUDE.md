@@ -2,7 +2,7 @@
 
 A college assignment. Seven AI agents hold a trial on one question: was Jon Snow justified in killing Daenerys Targaryen? Four argue, three judge, and the reader decides.
 
-**Status:** design approved on 2026-12-29. Turn 2 in `PLAN.md` is being built: `docs/plans/turn-2.md` shows how far it is. There is no website yet, and no real model has been called.
+**Status:** design approved on 2026-12-29. Turn 2 in `PLAN.md`, the trial with stand-in models, is built and waits for the owner's approval. There is no website yet, and no real model has been called.
 
 ## Read first
 
@@ -48,3 +48,5 @@ A college assignment. Seven AI agents hold a trial on one question: was Jon Snow
 - `npm install`: install the packages.
 - `npm test`: run all checks. Free, no network.
 - `npm run typecheck`: check the types.
+- `npm run trial`: run a trial with stand-in models and write both files to `runs/stand-in/`. Add `-- --case <folder> --out <folder>` to change the folders.
+- `python scripts/extract_case.py <Word file> --compare`: compare `case/` with the case pack. Without `--compare` it also writes `case/` again.

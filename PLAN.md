@@ -66,7 +66,7 @@ If time runs short, the website's extras go first, and never turn 5, because the
 
 | When | What |
 | --- | --- |
-| After approving | Make the GitHub repository public, so GitHub can enforce the checks on `main` |
+| After approving | Make the GitHub repository public (done on 2026-12-29), and let GitHub enforce the checks on `main` |
 | Before turn 3 | An OpenRouter account with no credit and no payment card, and one key |
 | Before turn 4 | A Vercel account on the free plan, signed in with GitHub |
 

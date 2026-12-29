@@ -200,13 +200,13 @@ Files go to `runs/stand-in/<time>/`. The output lists seats and calls, and never
 Needs `Tribunal_Jon_Snow_Case_Asset_Pack.docx` in this folder, SHA-256 `ff1af5391fb35dd5c4d53f330e1485a8aa0fc34d9c0fbc2f9863e8835c5c6ab4`. If it is missing when tasks 1 to 10 are done, stop and report.
 
 `scripts/extract_case.py` uses only Python's standard library, because a Word file is a zip of XML and Node cannot open one without another package. The app never needs it.
-- [ ] Check the SHA-256, extract, relabel only the agreed facts as F1 to F8 and the open questions as Q1 to Q6, and write the fingerprints.
-- [ ] `--compare` reads the Word file again, undoes the relabeling, and requires every case file to match it word for word.
-- [ ] Test that `loadCase('case')` finds 8 facts and that `checkCaseFiles('case')` finds nothing. Commit the case files, never the Word file.
+- [x] Check the SHA-256, extract, relabel only the agreed facts as F1 to F8 and the open questions as Q1 to Q6, and write the fingerprints.
+- [x] `--compare` reads the Word file again, undoes the relabeling, and requires every case file to match it word for word.
+- [x] Test that `loadCase('case')` finds 8 facts and that `checkCaseFiles('case')` finds nothing. Commit the case files, never the Word file.
 
 ### Task 12: A full stand-in trial, and the documents
 
-- [ ] Run the command and read both files. Update `CLAUDE.md` (commands that were run, status), `SPEC.md` where the build taught us something, and `README.md`. Push. The turn's entry in `SPEC.md` section 9 waits for the owner's approval.
+- [x] Run the command and read both files. Update `CLAUDE.md` (commands that were run, status), `SPEC.md` where the build taught us something, and `README.md`. Push. The turn's entry in `SPEC.md` section 9 waits for the owner's approval.
 
 ---
 
@@ -247,3 +247,6 @@ Run on 2026-12-29. Each check was switched off alone, all tests were run, and th
 - **`src/tribunal/files.ts` was added.** It makes and checks both files, so that the website in turn 4 can use the same step as the command.
 - **The first test for "advocates before judges" was wrong,** not the code: it counted an earlier judge as an advocate.
 - **A second review of the code found that the budget check accepted a blank amount as zero,** because the check turned the text into a number and a blank becomes 0. It now compares the written text exactly.
+- **The first comparison of the case files raised a false alarm.** The title "Daenerys Targaryen" also stands in the charge sheet's table, and the script matched the wrong one. Every word had been copied correctly. The comparison was then tested with one word removed and with two facts swapped, and it caught both.
+- **The evidence rules file also holds the pack's paragraph "What counts as evidence",** which stands in the pack's introduction. Agents need it, and it is the only place that says to use two sources of facts.
+- **Left out of `case/`:** page labels, the introduction's other paragraphs (purpose, order of a trial, about the judges) and the list of sources. The design already follows them.

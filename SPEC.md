@@ -42,12 +42,12 @@ charge sheet ──┬─> Jon Snow     (defense)     ─┐
 
 1. The visitor presses start. Before the trial starts, the app asks OpenRouter how many free calls are left today and whether all the chosen models are still offered. If the answer rules out a full trial, it does not start and the page says why, so no calls are wasted. No text from the visitor ever reaches a model, so the site cannot be used as a free chatbot or be talked into something else.
 2. The four advocates are called at the same time, in separate requests.
-3. Each statement is checked (section 7). A statement that fails gets one more attempt, with the list of what was wrong. A second failure ends the trial as incomplete. A trial makes at most 10 calls: 7, plus up to 3 retries with at most one per seat.
+3. Each statement is checked (section 7). A statement that fails gets one more attempt, with the list of what was wrong. A second failure ends the trial as incomplete. A trial makes at most 10 calls: 7, plus up to 3 retries with at most one per seat. Once a seat has failed for good, calls under way may finish, but no new one starts, so that no free calls are wasted. A call that fails because the day's calls are used up is not retried.
 4. Only when all four pass are the three judges called, at the same time and in separate requests. All see the arguments in the pack's order, without the names of the models that wrote them.
 5. Rulings are checked in the same way, and shown together once all three are in, so the first to arrive does not color how the others are read.
 6. The two files are offered for download.
 
-The whole trial has a deadline of 280 seconds, to stay inside the 300-second limit. A retry starts only if there is time left for it. Nobody has timed the free models yet, so turn 3 times every candidate before the website is built. If a trial cannot fit, we first try faster models, then one request per seat, with the server signing each statement so that a visitor cannot alter it on the way to the judges. An incomplete trial says which seat failed and why, and still produces both files. The protocol is marked INCOMPLETE at the top, and the budget shows what was used.
+The whole trial has a deadline of 280 seconds, to stay inside the 300-second limit. A retry starts only if at least as much time is left as the first attempt took. Nobody has timed the free models yet, so turn 3 times every candidate before the website is built. If a trial cannot fit, we first try faster models, then one request per seat, with the server signing each statement so that a visitor cannot alter it on the way to the judges. An incomplete trial says which seat failed and why, and still produces both files. The protocol is marked INCOMPLETE at the top, and the budget shows what was used.
 
 If the visitor closes the page, no further calls are started. Nothing is stored on the server.
 
@@ -55,7 +55,7 @@ If the visitor closes the page, no further calls are started. Nothing is stored 
 
 ### Case files
 
-The charge sheet, the seven profiles, the two required output formats (advocate and judge) and the evidence rules, including the note on what is not allowed as evidence, are copied word for word from the asset pack (version 1.0) into `case/`, one file each. There is one exception. The pack numbers its lists in a single run through the whole document, so the agreed facts are 11 to 18 and the open questions 19 to 24. We relabel them F1 to F8 and Q1 to Q6, in the same order, so statements can cite them. A list of file fingerprints is stored beside them, and a check fails if any case file changes.
+The charge sheet, the seven profiles, the two required output formats (advocate and judge) and the evidence rules, including the note on what is not allowed as evidence, are copied word for word from the asset pack (version 1.0) into `case/`, one file each. The evidence rules file starts with the pack's paragraph "What counts as evidence". There is one exception. The pack numbers its lists in a single run through the whole document, so the agreed facts are 11 to 18 and the open questions 19 to 24. We relabel them F1 to F8 and Q1 to Q6, in the same order, so statements can cite them. The other lists keep the pack's numbers. `scripts/extract_case.py` makes the copy and compares every line with the Word file. A list of file fingerprints is stored beside them, and a check fails if any case file changes.
 
 ### A conflict inside the pack
 
@@ -68,11 +68,11 @@ Grey Worm's profile says that he arrested Jon after the killing, while the evide
 | Advocate | Evidence rules, own profile, advocate format | Charge sheet |
 | Judge | Evidence rules, own profile, judge format | Charge sheet and four arguments |
 
-The code that prepares a judge's material accepts only the charge sheet and four arguments. It has no input through which another ruling could arrive.
+The code that prepares a judge's material accepts only the charge sheet and four arguments. It has no input through which another ruling could arrive. A second check looks at every request just before it is sent. It takes out everything the seat may see and the fixed wording of our prompts, and stops the trial if anything is missing or left over.
 
 ### What each agent returns
 
-Agents are asked in plain text to answer in JSON, a structured format. Our own checks validate the answer, and the app turns it into readable text. We do not rely on OpenRouter to enforce the structure, because only three of the six candidate models state that they support that.
+Agents are asked in plain text to answer in JSON, a structured format. Our own checks validate the answer, and the app turns it into readable text. JSON inside a code block or with text around it is accepted. An answer with a part we did not ask for fails, because dropping that part would change what the agent said. We do not rely on OpenRouter to enforce the structure, because only three of the six candidate models state that they support that.
 
 - **Advocate:** position; three points; strongest point against, with the answer; doubt; closing.
 - **Judge:** verdict; main principle; two or more reasons; strongest objection, with the answer; doubt that would flip the verdict.
@@ -84,7 +84,9 @@ Each judge's profile sets a limit of its own, and the instructions repeat it: Ju
 ### The two files
 
 - **`protocol.md`**: case, date, model used in each seat, the charge sheet, the four arguments in full and the three rulings in full, given equal weight, with no summary after them.
-- **`budget.csv`**: we read "a budget of the tokens and cost of the run" as what the trial used, set against its limits. One row per model call, including failed attempts and retries, with seat, model, attempt, result, input tokens, output tokens, reasoning tokens and cost in US dollars. The last rows give the total tokens, the total cost, the calls this trial used out of its 10, and the free calls left today. Token counts and costs are the ones OpenRouter reports with [each response](https://openrouter.ai/docs/cookbook/administration/usage-accounting.md). The reported cost must be 0, and a trial ends if it is not. A cost that was not reported is written as `unknown`, never as zero.
+- **`budget.csv`**: we read "a budget of the tokens and cost of the run" as what the trial used, set against its limits. One row per model call, including failed attempts and retries, with seat, model, attempt, result, input tokens, output tokens, reasoning tokens and cost in US dollars. The last rows give the total tokens, the total cost, the calls this trial used out of its 10, and the free calls left today. Token counts and costs are the ones OpenRouter reports with [each response](https://openrouter.ai/docs/cookbook/administration/usage-accounting.md). The reported cost must be 0, and a trial ends if it is not. A count or cost that was not reported is written as `unknown`, never as zero, and then its total is `unknown` too.
+
+A trial with stand-in models says in both files that its text does not come from real models and is not evidence. It is written to `runs/stand-in/`, which is not kept in the repository.
 
 The same trial can be run from the command line, which writes both files into `runs/`. Recorded trials kept there are the evidence for the definition of done.
 
@@ -168,7 +170,7 @@ Each check has a test that feeds it a deliberately broken case and confirms that
 | Check | The failure it catches | When it runs |
 | --- | --- | --- |
 | Same start | Advocates given different charge sheets, or another advocate's text | Tests, and every trial |
-| Judges kept apart | A judge's material containing another ruling. Tests plant a unique marker in each ruling and search every request for it | Tests, and every trial |
+| Judges kept apart | A judge's material containing another ruling. The check allows only the text a judge may see. Tests also plant a unique marker in each ruling and search every request for it | Tests, and every trial |
 | Complete statement | A missing part, a number of points other than three, fewer than two reasons, a closing over 120 words, an advocate's position longer than one sentence | Every trial |
 | Verdict wording | Anything except the two allowed verdicts | Every trial |
 | Facts exist | A point without an agreed fact, or citing one that does not exist, such as F9. A guess with no supporting facts listed | Every trial |
@@ -179,9 +181,9 @@ Each check has a test that feeds it a deliberately broken case and confirms that
 | No paid model | A model without `:free` in its name, or a reported cost above zero | Tests, and every trial |
 | Allowance kept | A trial starting with fewer free calls left than the setting in section 5 requires (10 to start with), or making more than its maximum of 10 calls | Tests, and every trial |
 | Case unchanged | An edit to the charge sheet, a profile, an output format or the evidence rules | Tests |
-| No secrets | A key committed to the repository | Every push |
+| No secrets | An OpenRouter key or a `.env` file committed to the repository | Tests, on every push |
 
-Tests use a stand-in for the models, so they are free and give the same result each time. GitHub runs them on every push, and a change goes into `main` only when they pass and the owner approves the merge. While the repository is private this may rest on our discipline, because GitHub's free plan limits branch protection to public repositories (from memory, to be confirmed). Making the repository public early would let GitHub enforce it.
+Tests use a stand-in for the models, so they are free and give the same result each time. GitHub runs them on every push, and a change goes into `main` only when they pass and the owner approves the merge. The repository is public, so GitHub can enforce this, but the rule is not set up yet. Until it is, it rests on our discipline.
 
 These checks cannot judge what a statement means. For each recorded trial a person reads the protocol for these nine things and writes down what they found:
 
@@ -204,7 +206,7 @@ These checks cannot judge what a statement means. For each recorded trial a pers
 | Question | Proposal | Needed before | Answer |
 | --- | --- | --- | --- |
 | Which approach from section 2? | A: one app on Vercel, no database | Turn 2 | Approved by the owner on 2026-12-29 |
-| When does the repository become public? | Once this design is approved | Turn 2 | Approved on 2026-12-29. The owner still has to make it public |
+| When does the repository become public? | Once this design is approved | Turn 2 | Approved on 2026-12-29. The repository has been public since that day |
 | May the project cost money? | No | Turn 2 | Decided by the owner on 2026-12-29: no |
 | Which line-up in step 2? | The free line-up in section 5, adjusted after testing | Turn 5 | Open |
 

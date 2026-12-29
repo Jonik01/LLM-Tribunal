@@ -117,7 +117,7 @@ The last one is only a spare because it was hardly up on 2026-12-29. Two more sp
 
 ### The daily allowance
 
-An account that never bought credit gets 50 free-model calls a day and 20 a minute. Extra accounts or keys do not add any. Calls that a provider refuses at once seem not to count. A clean trial uses 7 calls. OpenRouter reports how many are left, so no database is needed. That number can lag by some minutes, so it may be too high right after a trial.
+An account that never bought credit gets 50 free-model calls a day and 20 a minute. Extra accounts or keys do not add any. A call that a provider refuses at once seems not to count, but one that we stop for taking too long seems to. A clean trial uses 7 calls. OpenRouter reports how many are left, so no database is needed. That number can lag by some minutes, so it may be too high right after a trial.
 
 To start with, there is one rule: anyone can start a trial while at least 10 free calls are left that day, which is the most one trial can use. That gives 5 or 6 trials a day. Below that, the page says when the count resets and offers the recorded trials.
 
@@ -147,7 +147,7 @@ Keys live in the hosting settings and never in the repository or the browser. Th
 
 ### Not confirmed
 
-The candidate test of 2026-12-29 showed that asking for the count uses no call, and that no privacy setting blocks a candidate. Still not known: whether a call that we stop for taking too long counts. OpenRouter's documentation says that the count runs per UTC day.
+The candidate test of 2026-12-29 showed that asking for the count uses no call, and that no privacy setting blocks a candidate. Which failed calls count is concluded from the total, not reported by OpenRouter. Its documentation says that the count runs per UTC day.
 
 Sources, read on 2026-12-29: OpenRouter [limits](https://openrouter.ai/docs/limits.md), [pricing](https://openrouter.ai/pricing), [questions and answers](https://openrouter.ai/docs/faq), [free models](https://openrouter.ai/collections/free-models) and [provider logging](https://openrouter.ai/docs/guides/privacy/provider-logging.md); [Groq limits](https://console.groq.com/docs/rate-limits); [Mistral plans](https://docs.mistral.ai/deployment/ai-studio/tier); [Vercel AI Gateway questions](https://vercel.com/docs/ai-gateway/faq).
 

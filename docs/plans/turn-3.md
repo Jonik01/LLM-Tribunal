@@ -75,11 +75,11 @@ The six in `SPEC.md` section 5, and two more spares, because `nvidia/nemotron-3-
 
 Results: `runs/model-tests/2026-12-29T20-16-16-694Z.md`. Eight calls were made. Three models answered, four were refused at once by their providers with a 429, and one was stopped at 140 seconds.
 
-1. **Do failed calls count?** Refused calls most likely do not. The count was 50 before the test and 47 several minutes after it, and three models had answered. Whether the call that we stopped at 140 seconds counts is not known: the number may still change, and it does not say which calls were counted.
+1. **Do failed calls count?** It depends on how they fail. The count was 50 before the test and settled at 46. Four calls had reached a model: the three that were answered and the one that we stopped at 140 seconds. So a call that we stop most likely counts, and a call that a provider refuses at once most likely does not. OpenRouter does not say which calls it counted, so this is a conclusion and not a fact.
 2. **Does asking for the count use a call?** No. It was asked twice before the first call and stayed the same.
 3. **Does a privacy setting block a candidate?** No. All eight were on the account's own list, so all eight were called.
 
-**New: the count lags.** It still said 50 after the first answer, and 49 after the third. A trial that starts right after another one can therefore see too many calls left. The same goes for the last rows of a budget file.
+**New: the count lags.** It still said 50 after the first answer and 49 after the third. It said 47 at 20:21:30 UTC and 46 at 20:21:53. A trial that starts right after another one can therefore see too many calls left. The same goes for the last rows of a budget file.
 
 ## Review focus
 

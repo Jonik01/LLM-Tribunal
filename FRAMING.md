@@ -26,14 +26,14 @@ The killing of Daenerys Targaryen is that kind of question. The events are agree
 | Who | What they need, or what they risk |
 | --- | --- |
 | The reader | Both sides at full strength, and reasons they can check against the facts |
-| Jonathan, owner | A project he can explain and defend, at a cost he has agreed to |
+| Jonathan, owner | A project that is easy to explain and defend, and costs nothing |
 | The lecturer, who grades it | A working public trial, and a repository that shows how the work was directed |
 | The parties written about: Jon, Daenerys, Tyrion, Grey Worm | They are fictional and cannot object. Each must be argued fairly, including what their profile says they must admit |
 | Kant, Mill and Arendt, and the people who study them | Not to have invented verdicts put in their mouths. The judges apply ideas from their books and do not speak for them |
 | The series' creators and rights holders | Facts from the series used accurately, with no suggestion that they endorse this |
 | OpenRouter and the model makers (we depend on them, they do not work for us) | They can change prices, retire a model, slow down or refuse the topic at any time |
 | The hosting company (same) | It sets time and usage limits that the app must live within |
-| Strangers who find the address | They may start trials for fun, and every trial costs Jonathan money |
+| Strangers who find the address | They may start trials for fun and use up the day's free model calls before the lecturer arrives |
 
 ## Definition of done
 
@@ -48,7 +48,7 @@ Each line can be checked by someone who did not build the app.
 7. The protocol and the site show three separate verdicts. Neither contains a tally, a majority or an overall answer.
 8. Every trial produces two files, a protocol and a budget. The budget has a line for every model call, retries included, and its total equals the sum of its lines.
 9. One recorded trial used one model for every role, and a later one used several distinct models. Both are in the repository.
-10. A stranger cannot spend more than the daily limit Jonathan set. When the limit is reached, the site says so and still shows a recorded trial.
+10. No trial costs money. When the day's free calls run low, the site says so, still shows a recorded trial, and keeps some calls back for the lecturer.
 11. Each automated check has been shown to fail on a deliberately broken input.
 12. The repository is public, the checks pass on `main`, and the address and repository are submitted on the Submit projects page.
 
@@ -60,7 +60,7 @@ Someone could reasonably expect each of these. We are leaving them out on purpos
 - **Other cases, or editing the charge sheet.** The assignment fixes the case, the charge sheet and the panel.
 - **Asking the judges follow-up questions.** The reader sees what each judge ruled and does not negotiate with them.
 - **Advocates replying to each other.** Advocates run separately. Each answers the strongest point against their own side.
-- **Letting visitors choose the models.** The choice affects cost and fairness, so it is made in the repository.
+- **Letting visitors choose the models.** The choice affects fairness and the free allowance, so it is made in the repository.
 - **Checking that a cited scene really happened in the series.** Software can confirm that a cited agreed fact exists. It cannot confirm a memory of the show, so scenes are labeled and left for the reader to judge.
 - **Accounts, saved history and public links to every trial.** The visitor downloads the two files.
 - **Languages other than English.**
@@ -71,3 +71,4 @@ Someone could reasonably expect each of these. We are leaving them out on purpos
 | --- | --- | --- |
 | 2026-12-29 | First draft | The assignment, the case asset pack and the course's "Key ideas" text |
 | 2026-12-29 | Item 6 of the definition of done lets a judge's reason rest on a scene from the series | A review of the design found that this file was stricter than the case pack |
+| 2026-12-29 | Money is ruled out. Free models have a daily limit on calls, so the thing to protect is that allowance | Jonathan's decision to use only free plans and models |

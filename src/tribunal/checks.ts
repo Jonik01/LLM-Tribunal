@@ -1,5 +1,7 @@
 import type { z } from 'zod'
+import { seatIds, seatName, type SeatId } from './line-up.ts'
 import { advocateShape, judgeShape, readJson, type AdvocateStatement, type JudgeStatement, type Point } from './statements.ts'
+import type { TrialRecord } from './trial.ts'
 
 export type Checked<T> = { ok: true; statement: T } | { ok: false; problems: string[] }
 
@@ -63,4 +65,11 @@ export function checkJudge(answer: string, factIds: string[]): Checked<JudgeStat
       ...checkPoint(p, `Reason ${i + 1}`, factIds),
     ]),
   ])
+}
+
+/** A trial may only count as complete with all seven statements. */
+export function checkFullPanel(record: Pick<TrialRecord, 'outcome' | 'arguments' | 'rulings'>): string[] {
+  if (record.outcome !== 'complete') return []
+  const statements: Partial<Record<SeatId, unknown>> = { ...record.arguments, ...record.rulings }
+  return seatIds.filter((seat) => !statements[seat]).map((seat) => `The statement of ${seatName(seat)} is missing.`)
 }

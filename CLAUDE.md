@@ -9,7 +9,7 @@ A college assignment. Seven AI agents hold a trial on one question: was Jon Snow
 - `docs/assignment.md`: the assignment as given, and how it is graded.
 - `FRAMING.md`: the problem, the reader, the definition of done and what is out of scope.
 - `SPEC.md`: the design, the checks, the open questions and the turn history (section 9).
-- `PLAN.md`: the build steps, how each is checked, and what Jonathan sets up.
+- `PLAN.md`: the build steps, how each is checked, and what has to be set up.
 
 ## Rules fixed by the assignment
 
@@ -28,10 +28,11 @@ A college assignment. Seven AI agents hold a trial on one question: was Jon Snow
 - The repository's history is graded. Write documentation in the same session as the work, never afterwards.
 - Commit the current state before starting an agent run, so its changes can be seen separately.
 - Keep each commit to one change, with a message that says honestly what it does, failures included.
-- Work on a branch. Pushing a working branch is fine. **Merging to `main` needs Jonathan's approval every time.** Never push straight to `main`.
-- Commits are authored as Jonathan, who directs the work; agents write most of the content. No Claude co-author line, and never add Claude as a collaborator.
-- Show the reasoning behind design and implementation choices. Before relying on a tool, check that Jonathan knows what it is and how it is used, and explain it if not.
+- Work on a branch. Pushing a working branch is fine. **Merging to `main` needs the owner's approval every time.** Never push straight to `main`.
+- Commits carry the owner's git identity, because the owner directs the work; agents write most of the content. No Claude co-author line, and never add Claude as a collaborator.
+- Show the reasoning behind design and implementation choices. Before relying on a tool, check that the owner knows what it is and how it is used, and explain it if not.
 - Spend nothing. Use free plans and models whose OpenRouter name ends in `:free`. Never add credit or a payment card.
+- Do not name people in documents or commit messages. Write 'the owner' where a person must be mentioned.
 - Never commit keys or passwords.
 - Say "passed" only for a check that was run in this session.
 - A model that fails is reported as failed. Never swap in another model or invent a statement to finish a trial.

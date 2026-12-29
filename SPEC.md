@@ -1,6 +1,6 @@
 # Tribunal design
 
-**Status: proposed on 2026-12-29. Jonathan has not approved it yet.** Section 8 lists the choices that are Jonathan's. Everything else here is the agents' proposal unless it is marked as fixed by the assignment.
+**Status: proposed on 2026-12-29. Not approved yet.** Section 8 lists the choices that are the owner's to make. Everything else here is the agents' proposal unless it is marked as fixed by the assignment.
 
 ## 1. Purpose and scope
 
@@ -16,16 +16,16 @@ What would make this a failure even if it ran perfectly:
 
 | Approach | Gains | Costs |
 | --- | --- | --- |
-| **A. One TypeScript app on Vercel, no database (recommended)** | Fewest parts. Separate from Jonathan's other project. The free plan allows 100 deployments a day and 360 GB-hours of memory a month, by our estimate thousands of one-minute trials | One request may run for at most 300 seconds. Going over an allowance can mean waiting up to 30 days. Outside the lecturer's suggested stack. A visitor keeps a trial only by downloading it. No reliable limit per visitor |
-| B. One TypeScript app on Netlify, using Netlify's built-in storage, called Blobs | Part of the lecturer's stack. Background work may run for 15 minutes. One account | The free plan gives 300 credits a month and a release to the live site costs 15. When the credits run out, all sites on the account pause until the next cycle. Jonathan's other project also uses Netlify, so if both share an account, heavy use of either could take both offline. Netlify reruns failed background work by itself, so the app must make sure a rerun does not start a second paid trial. Test copies of the site share storage with the live one unless we separate them |
-| C. Netlify plus Supabase | The lecturer's full stack. A real database for history and per-visitor limits | The free plan allows 2 active projects, and Jonathan's other project already uses one. A free Supabase project is paused after a week without use, so the site could be broken when it is graded. More to build and secure, for features the assignment does not ask for |
+| **A. One TypeScript app on Vercel, no database (recommended)** | Fewest parts. Separate from the owner's other project. The free plan allows 100 deployments a day and 360 GB-hours of memory a month, by our estimate thousands of one-minute trials | One request may run for at most 300 seconds. Going over an allowance can mean waiting up to 30 days. Outside the lecturer's suggested stack. A visitor keeps a trial only by downloading it. No reliable limit per visitor |
+| B. One TypeScript app on Netlify, using Netlify's built-in storage, called Blobs | Part of the lecturer's stack. Background work may run for 15 minutes. One account | The free plan gives 300 credits a month and a release to the live site costs 15. When the credits run out, all sites on the account pause until the next cycle. The owner's other project also uses Netlify, so if both share an account, heavy use of either could take both offline. Netlify reruns failed background work by itself, so the app must make sure a rerun does not start a second paid trial. Test copies of the site share storage with the live one unless we separate them |
+| C. Netlify plus Supabase | The lecturer's full stack. A real database for history and per-visitor limits | The free plan allows 2 active projects, and the owner's other project already uses one. A free Supabase project is paused after a week without use, so the site could be broken when it is graded. More to build and secure, for features the assignment does not ask for |
 | D. Python service on Render | No such time limit | The free service sleeps after 15 minutes without visitors and takes about a minute to wake. Outside the lecturer's stack |
 
 The worst thing that can happen to A is a trial that runs out of time. We can measure that in turn 3 and work around it by splitting the trial into several requests. The worst thing that can happen to B is the site going offline during grading because of a different project, which we could not fix quickly. On Netlify a trial would also need background work and storage, because an ordinary function stops after 60 seconds.
 
 What we give up by leaving the suggested stack is help from classmates and the lecturer with the same tools. The lecturer says equivalent tools are allowed.
 
-This section first recommended Vercel, then Netlify when the lecturer's tools became known, and Vercel again when Jonathan pointed out that the other project already draws on Netlify's free plan. All of this happened on 2026-12-29.
+This section first recommended Vercel, then Netlify when the lecturer's tools became known, and Vercel again when the owner pointed out that another project already draws on Netlify's free plan. All of this happened on 2026-12-29.
 
 Checked on 2026-12-29: Netlify [functions](https://docs.netlify.com/build/functions/api/), [function limits](https://docs.netlify.com/build/functions/configuration/), [background functions](https://docs.netlify.com/build/functions/background-functions/), [credits](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/) and [Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/); [Supabase pricing](https://supabase.com/pricing); [Vercel functions](https://vercel.com/docs/functions/limitations) and [free plan](https://vercel.com/docs/plans/hobby); [Render free services](https://render.com/docs/free).
 
@@ -92,7 +92,7 @@ The same trial can be run from the command line, which writes both files into `r
 
 ### No money
 
-Jonathan decided on 2026-12-29 that the project uses free plans and free models only. The OpenRouter account has no credit and no payment card, and a check rejects any model whose name does not end in `:free`.
+The owner decided on 2026-12-29 that the project uses free plans and free models only. The OpenRouter account has no credit and no payment card, and a check rejects any model whose name does not end in `:free`.
 
 ### Step 1: one model in every seat
 
@@ -119,7 +119,7 @@ An account that never bought credit gets 50 free-model calls a day and 20 a minu
 
 There is one rule: anyone can start a trial while at least 10 free calls are left that day, which is the most one trial can use. That gives 5 or 6 trials a day. Below 10, the page says when the count resets and offers the recorded trials.
 
-An earlier version kept some calls back for the lecturer behind a passcode. We dropped it on 2026-12-29 because Jonathan expects few visitors, and it would have added a password, a setting and tests to protect against traffic we do not expect. It can be added later. The risk we accept is that on a busy day the lecturer may find only recorded trials.
+An earlier version kept some calls back for the lecturer behind a passcode. We dropped it on 2026-12-29 because few visitors are expected, and it would have added a password, a setting and tests to protect against traffic we do not expect. It can be added later. The risk we accept is that on a busy day the lecturer may find only recorded trials.
 
 Two trials started in the same moment may both see the same number. If the calls run out midway, the trial is shown as incomplete.
 
@@ -179,7 +179,7 @@ Each check has a test that feeds it a deliberately broken case and confirms that
 | Case unchanged | An edit to the charge sheet, a profile, an output format or the evidence rules | Tests |
 | No secrets | A key committed to the repository | Every push |
 
-Tests use a stand-in for the models, so they are free and give the same result each time. GitHub runs them on every push, and a change goes into `main` only when they pass and Jonathan merges it. While the repository is private this may rest on our discipline, because GitHub's free plan limits branch protection to public repositories (from memory, to be confirmed). Making the repository public early would let GitHub enforce it.
+Tests use a stand-in for the models, so they are free and give the same result each time. GitHub runs them on every push, and a change goes into `main` only when they pass and the owner approves the merge. While the repository is private this may rest on our discipline, because GitHub's free plan limits branch protection to public repositories (from memory, to be confirmed). Making the repository public early would let GitHub enforce it.
 
 These checks cannot judge what a statement means. For each recorded trial a person reads the protocol for these nine things and writes down what they found:
 
@@ -195,15 +195,15 @@ These checks cannot judge what a statement means. For each recorded trial a pers
 
 ## 8. Open questions and build order
 
-### Jonathan's choices
+### Open choices
 
-`PLAN.md` holds the build plan that is waiting for Jonathan's approval.
+`PLAN.md` holds the build plan that is waiting for approval.
 
 | Question | Proposal | Needed before | Answer |
 | --- | --- | --- | --- |
 | Which approach from section 2? | A: one app on Vercel, no database | Turn 2 | Open |
 | When does the repository become public? | Once this design is approved | Turn 2 | Open |
-| May the project cost money? | No | Turn 2 | Decided by Jonathan on 2026-12-29: no |
+| May the project cost money? | No | Turn 2 | Decided by the owner on 2026-12-29: no |
 | Which line-up in step 2? | The free line-up in section 5, adjusted after testing | Turn 5 | Open |
 
 ### Build order
@@ -212,7 +212,7 @@ Each turn ends with working checks, updated documents and an entry in section 9.
 
 1. **Framing and design.** These documents, approved.
 2. **The trial without real models.** Case files, the trial, all checks and both files, run from the command line with the stand-in. Costs nothing.
-3. **First real trial, one model.** Try and time the six candidates, record a trial, read the protocol by hand and fix prompts, spread over several days. Needs an OpenRouter account without credit, and a key. The agents' cloud environment cannot reach openrouter.ai, and Jonathan declined to open it on 2026-12-29, so real trials run on Jonathan's computer or on the hosted site, and Jonathan checks on OpenRouter that the models are still offered for free.
+3. **First real trial, one model.** Try and time the six candidates, record a trial, read the protocol by hand and fix prompts, spread over several days. Needs an OpenRouter account without credit, and a key. The agents' cloud environment cannot reach openrouter.ai, and the owner declined to open it on 2026-12-29, so real trials run on the owner's computer or on the hosted site. Before them, the owner checks on OpenRouter that the models are still offered for free.
 4. **The website, online.** Mockups first. Needs a Vercel account.
 5. **Several models.** Record a trial with five different free models and compare it with the one from turn 3.
 6. **Ready to submit.** Go through the definition of done line by line, make sure the repository is public, and submit.

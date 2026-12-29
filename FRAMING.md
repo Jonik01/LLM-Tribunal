@@ -26,7 +26,7 @@ The killing of Daenerys Targaryen is that kind of question. The events are agree
 | Who | What they need, or what they risk |
 | --- | --- |
 | The reader | Both sides at full strength, and reasons they can check against the facts |
-| Jonathan, owner | A project that is easy to explain and defend, and costs nothing |
+| The owner | A project that is easy to explain and defend, and costs nothing |
 | The lecturer, who grades it | A working public trial, and a repository that shows how the work was directed |
 | The parties written about: Jon, Daenerys, Tyrion, Grey Worm | They are fictional and cannot object. Each must be argued fairly, including what their profile says they must admit |
 | Kant, Mill and Arendt, and the people who study them | Not to have invented verdicts put in their mouths. The judges apply ideas from their books and do not speak for them |
@@ -71,5 +71,5 @@ Someone could reasonably expect each of these. We are leaving them out on purpos
 | --- | --- | --- |
 | 2026-12-29 | First draft | The assignment, the case asset pack and the course's "Key ideas" text |
 | 2026-12-29 | Item 6 of the definition of done lets a judge's reason rest on a scene from the series | A review of the design found that this file was stricter than the case pack |
-| 2026-12-29 | Money is ruled out. Free models have a daily limit on calls, so the thing to protect is that allowance | Jonathan's decision to use only free plans and models |
-| 2026-12-29 | No calls are kept back for the lecturer | Jonathan expects few visitors |
+| 2026-12-29 | Money is ruled out. Free models have a daily limit on calls, so the thing to protect is that allowance | The owner's decision to use only free plans and models |
+| 2026-12-29 | No calls are kept back for the lecturer | The owner expects few visitors |

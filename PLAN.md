@@ -1,6 +1,6 @@
 # Build plan
 
-**Status: waiting for Jonathan's approval, 2026-12-29.** Approving this plan also approves the design in `SPEC.md`. No code is written before that.
+**Status: waiting for approval, 2026-12-29.** Approving this plan also approves the design in `SPEC.md`. No code is written before that.
 
 ## What we are building
 
@@ -16,8 +16,8 @@ visitor's browser ──> our app on Vercel ──> OpenRouter ──> the AI mo
 
 | Choice | Why | What we give up |
 | --- | --- | --- |
-| **Free plans and free models only** | Jonathan decided this. The account holds no money, so nothing can be charged | More than 5 or 6 trials a day, and models we can rely on staying available |
-| **Vercel** hosts the site | It is separate from Jonathan's other project. On Netlify, both projects could draw on the same free credits, and running out takes every site offline | A trial must finish within 5 minutes. Less help from class, where Netlify is the suggested tool |
+| **Free plans and free models only** | Decided by the owner. The account holds no money, so nothing can be charged | More than 5 or 6 trials a day, and models we can rely on staying available |
+| **Vercel** hosts the site | It is separate from the owner's other project. On Netlify, both projects could draw on the same free credits, and running out takes every site offline | A trial must finish within 5 minutes. Less help from class, where Netlify is the suggested tool |
 | **No database** | The assignment asks for a live trial and two files. Neither needs one, and there is nothing to secure or keep awake | No saved trials, and no reliable limit per visitor |
 | **Build the trial before the website** | The rules that matter, such as keeping judges apart, can be tested for free without a page | Nothing to look at until turn 4 |
 | **Both sides use the same pair of models** | Neither side wins by having the stronger writer | Fewer different models among the advocates |
@@ -30,15 +30,15 @@ visitor's browser ──> our app on Vercel ──> OpenRouter ──> the AI mo
 - **TypeScript and Next.js:** the language and the framework. Next.js lets one project hold both the page and the server code that keeps the key secret.
 - **Vitest and GitHub Actions:** Vitest runs our checks. GitHub Actions runs them again on every push, so a broken change is seen before it is merged.
 
-If any of these is new to you, ask before approving and we will go through it.
+Any of these that is unfamiliar should be explained before the plan is approved.
 
 ## Build steps
 
-Each turn is one pull request that you approve. Before a turn starts, its detailed tasks are written and committed. When it ends, `SPEC.md` section 9 records what was built, checked and learned.
+Each turn is one pull request, merged only with the owner's approval. Before a turn starts, its detailed tasks are written and committed. When it ends, `SPEC.md` section 9 records what was built, checked and learned.
 
 ### Turn 1: framing and design
 - **Result:** the documents in this pull request.
-- **Checked by:** your approval.
+- **Checked by:** the owner's approval.
 
 ### Turn 2: the trial, without real models
 - **Result:** a command that runs a whole trial with a stand-in for the models and writes both files. It costs nothing. The first change makes Git ignore the file that will hold the key.
@@ -49,7 +49,7 @@ Each turn is one pull request that you approve. Before a turn starts, its detail
 - **Checked by:** the automatic checks, a person reading the protocol for what software cannot judge, the 280-second limit, and a cost of exactly zero. Spread over a few days, because about 5 real trials fit in a day.
 
 ### Turn 4: the website, online
-- **Result:** the public page. You see mockups and choose a direction before it is built.
+- **Result:** the public page. Mockups come first, and the owner chooses a direction before it is built.
 - **Checked by:** a full live trial on the public address, started without an account; the page when fewer than 10 free calls are left that day; a double click, a refresh and a dropped connection, none of which may start a second trial; and a phone-sized screen.
 
 ### Turn 5: several models
@@ -57,12 +57,12 @@ Each turn is one pull request that you approve. Before a turn starts, its detail
 - **Checked by:** the same checks and the same reading.
 
 ### Turn 6: ready to submit
-- **Result:** the address and the repository, submitted by you.
+- **Result:** the address and the repository, submitted by the owner.
 - **Checked by:** all 12 lines of the definition of done in `FRAMING.md`, one by one, with evidence for each.
 
 If time runs short, the website's extras go first, and never turn 5, because the assignment asks for several models.
 
-## What you need to set up
+## Setup
 
 | When | What |
 | --- | --- |
@@ -70,7 +70,7 @@ If time runs short, the website's extras go first, and never turn 5, because the
 | Before turn 3 | An OpenRouter account with no credit and no payment card, and one key |
 | Before turn 4 | A Vercel account on the free plan, signed in with GitHub |
 
-You get exact steps when each one is due. Keys go only into the ignored file on your computer and into Vercel's settings, never into the chat or the repository.
+Exact steps are given when each one is due. Keys go only into the ignored file on the owner's computer and into Vercel's settings, never into the chat or the repository.
 
 ## What it costs
 
@@ -87,4 +87,4 @@ What we have instead of a money budget is 50 free model calls a day. A clean tri
 
 ## What approving means
 
-You agree to the design in `SPEC.md`, Vercel without a database, free models only, one daily limit on trials that is the same for everyone, a public repository and this order of work. The models for the live site are settled in turn 5. Anything here can be changed: say what, and the plan is updated first.
+Approval covers the design in `SPEC.md`, Vercel without a database, free models only, one daily limit on trials that is the same for everyone, a public repository and this order of work. The models for the live site are settled in turn 5. Anything here can be changed: say what, and the plan is updated first.

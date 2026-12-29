@@ -98,7 +98,7 @@ The owner decided on 2026-12-29 that the project uses free plans and free models
 
 ### Step 1: one model in every seat
 
-The first candidate is `z-ai/glm-5.3:free`. Turn 3 tries one statement from each of the six candidates below and two more spares, which costs eight calls, before choosing.
+The first real trial uses `nvidia/nemotron-3.5-super-vl:free`. The planned first candidate, `z-ai/glm-5.3:free`, was too busy to answer in the test. Of the three models that answered, this one leaves room for two rounds and a retry, and it followed the rules better than the fastest one. The choice rests on one answer from each model, and none has been tested as a judge. Turn 3 tries one statement from each of the six candidates below and two more spares, which costs eight calls, before choosing.
 
 ### Step 2: several models
 

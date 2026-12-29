@@ -81,6 +81,16 @@ Results: `runs/model-tests/2026-12-29T20-16-16-694Z.md`. Eight calls were made. 
 
 **New: the count lags.** It still said 50 after the first answer and 49 after the third. It said 47 at 20:21:30 UTC and 46 at 20:21:53. A trial that starts right after another one can therefore see too many calls left. The same goes for the last rows of a budget file.
 
+### The choice for the first real trial
+
+`nvidia/nemotron-3.5-super-vl:free` in all seven seats, with at most 10,000 tokens for an answer and no effort setting, because this model has none.
+
+- The planned first candidate, `z-ai/glm-5.3:free`, was refused by its provider as too busy.
+- Of the three that answered, this one took 47 seconds. That leaves room for two rounds and a retry inside 280 seconds. `particle-1` argued better but took 87 seconds, which leaves almost none.
+- It followed the rules better than the faster `nemotron-3-ultra`, which stated guesses as facts and cited a fact that did not support its point.
+
+**This rests on one answer from each model.** That answer was an advocate's. How this model behaves as a judge has not been tested.
+
 ## Review focus
 
 1. **The key in an error text.** Hidden, also when the server repeats it. (Task 4)
@@ -126,7 +136,7 @@ One call per model, one after another, with Jon Snow's prompt and the real case.
 
 ### Task 8: The candidate test, for real (8 calls)
 - [x] After the review: run it, commit the results file, answer the three questions above.
-- [ ] Choose the model and settings.
+- [x] Choose the model and settings.
 
 ### Task 9: The first real trial (up to 30 calls)
 - [ ] Commit first. Run a trial, commit both files whatever the outcome, fix prompts in separate commits. At most 3 trials.
